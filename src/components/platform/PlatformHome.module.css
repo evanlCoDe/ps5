@@ -1080,6 +1080,24 @@
   min-height: 0;
 }
 
+.tile[data-tile="gta-times-square"] .tileArt {
+  background: #000;
+}
+
+.tile[data-tile="gta-times-square"] .tileArt img {
+  object-fit: contain;
+}
+
+.timesSquareMark {
+  position: absolute;
+  width: 42%;
+  height: 55%;
+  right: 5%;
+  top: 12%;
+  object-fit: contain;
+}
+
+.platform[data-times-square-session] *,
 .platform[data-among-us-session] * {
   animation-play-state: paused;
 }

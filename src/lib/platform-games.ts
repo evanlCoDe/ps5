@@ -27,9 +27,35 @@ export type PlatformGame = {
   input: string;
 };
 
-export type PlatformGameId = "gta6-free-trial" | "among-us" | "minecraft" | "escape-room" | "mountain-drift" | "metro-rush" | "smash-hit" | "fall-guys" | "crossy-road";
+export type PlatformGameId = "gta-times-square" | "gta6-free-trial" | "among-us" | "minecraft" | "escape-room" | "mountain-drift" | "metro-rush" | "smash-hit" | "fall-guys" | "crossy-road";
 
 export const platformGames: readonly PlatformGame[] = [
+  {
+    id: "gta-times-square",
+    title: "GTA Times Square",
+    developer: "Patrick Sun",
+    featured: true,
+    description: "Explore the streets of New York City's Times Square in an immersive open-world experience featuring dynamic traffic, realistic city environments, changing weather, and seamless free-roam driving.",
+    cover: `${basePath}/assets/times-square/logo.webp`,
+    background: `${basePath}/assets/times-square/42nd-street-sunset.jpg`,
+    genre: "Open-world driving",
+    launchPath: `${basePath}/times-square/index.html`,
+    available: true,
+    standalone: true,
+    devices: ["Desktop"],
+    keyboard: true,
+    controller: true,
+    input: "Keyboard and mouse or gamepad · Developed by Patrick Sun",
+    media: {
+      path: `${basePath}/assets/times-square/`,
+      credit: "Patrick Sun",
+      images: [
+        { file: "driving.jpg", description: "Driving along Eighth Avenue at night" },
+        { file: "times-square-night.jpg", description: "West 42nd Street on foot at night" },
+        { file: "42nd-street-sunset.jpg", description: "Sunset at the Port Authority intersection" },
+      ],
+    },
+  },
   {
     id: "gta6-free-trial",
     title: "GTA 6 Free Trial",

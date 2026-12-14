@@ -1,0 +1,1 @@
+function e(e,t){if(!e.tod||!t)return;let n=[];t.traverse(e=>{e.isMesh&&e.castShadow&&n.push(e)}),n.length&&e.tod.on(e=>{let t=(e.sun?.intensity??1)>=1;for(let e of n)e.castShadow=t},`sun shadows`)}function t(e,t){t.layers.disable(0),t.layers.enable(4),e.camera.layers.enable(4)}export{t as n,e as t};

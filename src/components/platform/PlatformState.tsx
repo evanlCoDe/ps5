@@ -15,7 +15,7 @@ export function PlatformStateProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [selection, setSelection] = useState<PlatformSelection>("welcome");
+  const [selection, setSelection] = useState<PlatformSelection>("gta-times-square");
 
   return (
     <PlatformStateContext.Provider value={{ selection, setSelection }}>

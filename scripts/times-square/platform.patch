@@ -1,0 +1,569 @@
+diff --git a/src/audio/index.js b/src/audio/index.js
+index 4f31b3a..b8e7048 100644
+--- a/src/audio/index.js
++++ b/src/audio/index.js
+@@ -280,6 +280,7 @@ export async function create(G) {
+       engine.update(dt);
+     },
+     // Pause / resume everything (pause menu, tab hidden). Loops and the score pick up where they were.
++    dispose() { engine?.ctx.close().catch(() => {}); },
+     suspend() { if (engine && engine.ctx.state === 'running') engine.ctx.suspend().catch(() => {}); },
+     resume() { if (engine && engine.ctx.state === 'suspended') engine.ctx.resume().catch(() => {}); },
+     stats() { return engine ? { voices: engine.voices.length, loops: engine.loops.length, ...engine.stats, state: engine.ctx.state, samples: sampleBank ? {...sampleBank.counts} : null } : { state: 'locked' }; },
+@@ -401,6 +402,7 @@ export async function create(G) {
+   // click nor the first gunshot hitches. No AudioContext is needed for this.
+   const jobs = G.testMode ? [] : prewarmJobs(48000); let ji = 0;
+   const warmNext = () => {
++    if (document.hidden) { document.addEventListener("visibilitychange", warmNext, {once:true}); return; }
+     if (ji >= jobs.length) { api.warmed = true; return; }
+     try { jobs[ji](); } catch (e) { console.warn('[audio] prewarm: ' + (e && e.message || e)); }
+     ji++; setTimeout(warmNext, 12);
+diff --git a/src/core/assets.js b/src/core/assets.js
+index 9f833a1..bcd6610 100644
+--- a/src/core/assets.js
++++ b/src/core/assets.js
+@@ -3,7 +3,7 @@ import * as THREE from 'three';
+ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+ 
+-export function makeAssets() {
++export function makeAssets(low) {
+   const cache = new Map();
+   const texLoader = new THREE.TextureLoader();
+   const hdrLoader = new HDRLoader();
+@@ -12,6 +12,7 @@ export function makeAssets() {
+     pending: 0,
+     // texture(url, { srgb, repeat: [u, v], aniso, wrap }) -> THREE.Texture (fills in when loaded)
+     texture(url, opts = {}) {
++      if (low) url = url.replace('./assets/materials/', './assets/lite/');
+       const key = 't:' + url + JSON.stringify(opts);
+       if (cache.has(key)) return cache.get(key);
+       api.pending++;
+@@ -19,7 +20,7 @@ export function makeAssets() {
+       t.colorSpace = opts.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+       if (opts.wrap !== false) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
+       if (opts.repeat) t.repeat.set(opts.repeat[0], opts.repeat[1]);
+-      t.anisotropy = opts.aniso ?? 8;
++      t.anisotropy = low ? 1 : opts.aniso ?? 8;
+       cache.set(key, t);
+       return t;
+     },
+diff --git a/src/core/baseline_render.js b/src/core/baseline_render.js
+index e55f00f..b3a961a 100644
+--- a/src/core/baseline_render.js
++++ b/src/core/baseline_render.js
+@@ -6,11 +6,11 @@ import * as THREE from 'three';
+ import { createSky } from './sky.js';
+ 
+ export async function create(G, canvas) {
+-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
++  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+   renderer.outputColorSpace = THREE.SRGBColorSpace;
+   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+   renderer.toneMappingExposure = Number(G.params.exposure || 1.0);
+-  renderer.shadowMap.enabled = true;
++  renderer.shadowMap.enabled = false;
+   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+   renderer.debug.onShaderError = (gl, program, vs, fs) => {
+     console.error('[shader] ' + (gl.getProgramInfoLog(program) || '') + ' ' + (gl.getShaderInfoLog(vs) || '') + ' ' + (gl.getShaderInfoLog(fs) || ''));
+@@ -26,7 +26,7 @@ export async function create(G, canvas) {
+ 
+   const sunDir = new THREE.Vector3(...G.level.sun.dir).normalize();
+   const sun = new THREE.DirectionalLight(G.level.sun.color, G.level.sun.intensity);
+-  sun.castShadow = true;
++  sun.castShadow = false;
+   sun.shadow.mapSize.set(4096, 4096);
+   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+   const sc = sun.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 1; sc.far = 500;
+@@ -38,7 +38,7 @@ export async function create(G, canvas) {
+   // The world registers as many lamps, signs and headlights as it likes; a fixed pool of real
+   // lights is re-pointed at the nearest ones each frame, so the shader light count never changes.
+   const registered = [];
+-  const POINTS = 10, SPOTS = 4;
++  const POINTS = 4, SPOTS = 2;
+   const pointPool = [], spotPool = [];
+   for (let i = 0; i < POINTS; i++) { const l = new THREE.PointLight(0xffffff, 0, 30, 2); l.visible = true; scene.add(l); pointPool.push(l); }
+   for (let i = 0; i < SPOTS; i++) { const l = new THREE.SpotLight(0xffffff, 0, 60, 0.5, 0.5, 2); scene.add(l, l.target); spotPool.push(l); }
+diff --git a/src/core/sky.js b/src/core/sky.js
+index b1a0b6f..223edd9 100644
+--- a/src/core/sky.js
++++ b/src/core/sky.js
+@@ -6,7 +6,7 @@
+ import * as THREE from 'three';
+ import { brightestUV } from './assets.js';
+ 
+-const HDR_URL = '/assets/core/belfast_sunset_puresky/belfast_sunset_puresky_2k.hdr';
++const HDR_URL = './assets/core/belfast_sunset_puresky/belfast_sunset_puresky_2k.hdr';
+ 
+ export async function createSky(G, url = HDR_URL) {
+   const loaded = new Map();
+diff --git a/src/data/levels/times_square.js b/src/data/levels/times_square.js
+index b01c964..4e16337 100644
+--- a/src/data/levels/times_square.js
++++ b/src/data/levels/times_square.js
+@@ -403,7 +403,7 @@ const shots = {
+ 
+ export const level = {
+   id: 'times_square', name: 'Times Square', seed: SEED, curbH: CURB_H,
+-  brand: { name: 'GTA Times Square', logo: '/assets/ui/times-square-title.webp' },
++  brand: { name: 'GTA Times Square', logo: './assets/ui/times-square-title.webp' },
+   // true north on the ground, [x, z]: Manhattan's avenues run 29 degrees east of north (uptown is -Z, west is -X), so
+   // true north lies 29 degrees to the west of uptown (the map's N marker: src/game/hud.js)
+   trueNorth: [-Math.sin(29 * Math.PI / 180), -Math.cos(29 * Math.PI / 180)],
+diff --git a/src/data/tod.js b/src/data/tod.js
+index 8fa87ed..7bb5962 100644
+--- a/src/data/tod.js
++++ b/src/data/tod.js
+@@ -12,7 +12,7 @@
+ // When `sun.dir` is absent the elevation is measured from the sky image itself, so the sun disc
+ // in the sky and the shadows on the ground always agree.
+ 
+-const HDR = (id) => `/assets/core/${id}/${id}_2k.hdr`;
++const HDR = (id) => `./assets/core/${id}/${id}_2k.hdr`;
+ 
+ // Three hours: midday, sunset and night. 'dusk' left the cycle in wave 2 (it could not be told
+ // from night); it survives as an ALIAS so old links and tools keep running: ?tod=dusk is night in the rain
+@@ -63,7 +63,7 @@ export const TOD = {
+     // above, soft blue overhead). The sun sits on the skyline straight down the cross streets, so only upper floors
+     // and what faces it catch a soft pink-orange light; the streets are in cool purple shade, the screens,
+     // signs and lamps are on. Light haze only, exposure held so nothing blows out.
+-    sky: { hdr: '/assets/fx/qwantani_dusk_2_puresky/qwantani_dusk_2_puresky_2k.hdr', gain: 0.82, sat: 1.9, contrast: 1.25, env: 1.45, horizon: 1.3, envCity: 1.4, envCityWarm: 0.6, envGround: 0.85, envFloor: 0.2, sunClamp: 5, glow: 1.0 },
++    sky: { hdr: './assets/fx/qwantani_dusk_2_puresky/qwantani_dusk_2_puresky_2k.hdr', gain: 0.82, sat: 1.9, contrast: 1.25, env: 1.45, horizon: 1.3, envCity: 1.4, envCityWarm: 0.6, envGround: 0.85, envFloor: 0.2, sunClamp: 5, glow: 1.0 },
+     // the sun low at the end of 7th Ave (the avenue runs north-south; the player starts walking south), so the
+     // canyon ends in the glow, tower tops and south faces catch it, and cross streets cast long shadows
+     sun: { azimuth: Math.PI / 2 + 0.05, minElevation: 0.07, maxElevation: 0.1, color: 0xff8458, intensity: 28 },
+@@ -124,7 +124,7 @@ export const TOD = {
+ // Downtown: its night is the delivered dusk picture (sun just set, sky glow in the west, everything wet), so the
+ // level's default look is unchanged; only the name moved.
+ const DUSK_AS_NIGHT = { sky: TOD.dusk.sky, sun: TOD.dusk.sun, fog: TOD.dusk.fog, post: TOD.dusk.post, wetness: TOD.dusk.wetness, glassSky: TOD.dusk.glassSky, lights: TOD.dusk.lights, glow: TOD.dusk.glow, mist: TOD.dusk.mist };
+-const SKY_WORLD = (id) => '/assets/world/' + id + '/' + id + '_2k.hdr';
++const SKY_WORLD = (id) => './assets/world/' + id + '/' + id + '_2k.hdr';
+ export const TOD_LEVEL = {
+   downtown: {
+     night: { ...DUSK_AS_NIGHT },
+@@ -173,7 +173,7 @@ export function todFor(levelId, overcastDay = false) {
+   if (overcastDay) {
+     const day = out.midday;
+     out.midday = { ...day,
+-      sky: { ...day.sky, hdr: '/assets/world/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr',
++      sky: { ...day.sky, hdr: './assets/world/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr',
+         gain: 1.45, sat: .76, env: 2.4, envFloor: .65, envCityWarm: .22 },
+       sun: { dir: [-.16,.42,.89], color:0xffeedb, intensity:7.4 },
+       post: { ...day.post, exposure:1.1, sat:1.04, contrast:1.05, vignette:.12, rays:0 },
+diff --git a/src/fx/rain.js b/src/fx/rain.js
+index 8a02195..fd64de8 100644
+--- a/src/fx/rain.js
++++ b/src/fx/rain.js
+@@ -11,7 +11,7 @@ import { installRainRipples } from '../render/wetground.js';
+ 
+ // kinds: 0 near streaks, 1 mid, 2 far, 3 road splashes, 4 ground mist, 5 rings on puddles (fixed in the world)
+ const COUNTS = [600, 10000, 9000, 2600, 160];
+-const OVERCAST = '/assets/world/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr';
++const OVERCAST = './assets/world/kloofendal_overcast_puresky/kloofendal_overcast_puresky_2k.hdr';
+ 
+ const VERT = /* glsl */`
+   attribute vec4 aSeed; attribute vec4 aKind;
+diff --git a/src/game/bindings.js b/src/game/bindings.js
+index d2af16c..a8e63e8 100644
+--- a/src/game/bindings.js
++++ b/src/game/bindings.js
+@@ -12,7 +12,7 @@ export const BINDINGS = [
+   { id: 'enter', group: 'On foot', keys: ['KeyF'], pad: ['Y'], label: 'Get in a car, by the door', where: 'player.js' },
+   { id: 'throttle', group: 'In a car', keys: ['KeyW'], pad: ['RT'], label: 'Accelerate', where: 'player.js' },
+   { id: 'brake', group: 'In a car', keys: ['KeyS'], pad: ['LT'], label: 'Brake, then reverse', where: 'player.js' },
+-  { id: 'steer', group: 'In a car', keys: ['KeyA', 'KeyD'], pad: ['LStick'], label: 'Steer (on a phone: tilt it like a wheel)', where: 'player.js' },
++  { id: 'steer', group: 'In a car', keys: ['KeyA', 'KeyD'], pad: ['LStick'], label: 'Steer', where: 'player.js' },
+   { id: 'handbrake', group: 'In a car', keys: ['Space'], pad: ['B'], hold: true, label: 'Handbrake', where: 'player.js' },
+   { id: 'exit', group: 'In a car', keys: ['KeyF'], pad: ['Y'], label: 'Get out (when nearly stopped)', where: 'player.js' },
+   { id: 'aim', group: 'Weapons', keys: ['Mouse2'], pad: ['LT'], hold: true, label: 'Aim (the sniper rifle: scope)', where: 'player.js' },
+@@ -33,7 +33,6 @@ export const BINDINGS = [
+   { id: 'adjust', group: 'Game', keys: ['ArrowLeft', 'ArrowRight'], pad: ['Left', 'Right', 'LB', 'RB'], label: 'In this menu: change the chosen setting (hour, weather, on or off); otherwise switch tabs (A / D always do, LB / RB on a controller)', where: 'pause.js' },
+   { id: 'zoom', group: 'Game', keys: ['Equal', 'Minus'], pad: ['RT', 'LT'], label: 'Pause map: zoom in or out', where: 'pause.js' },
+   { id: 'rain', group: 'Game', keys: ['KeyY'], label: 'Rain on or off', where: 'rain.js' },
+-  { id: 'phone', group: 'Game', keys: ['KeyK'], label: 'Phone controller: show the QR code that connects a phone', where: 'phone/link.js' },
+ ];
+ const BY = Object.fromEntries(BINDINGS.map((b) => [b.id, b]));
+ export const keysOf = (id) => BY[id].keys;
+diff --git a/src/game/index.js b/src/game/index.js
+index df276ce..ae8ba7a 100644
+--- a/src/game/index.js
++++ b/src/game/index.js
+@@ -160,13 +160,13 @@ export async function create(G) {
+     },
+     // What the automated playthrough reads. Positions come straight from the scene objects.
+     debugState() {
+-      const rob = mission.cast.get('robber').actor, car = mission.cast.get('getaway').vehicle;
++      const rob = mission.cast.get('robber')?.actor, car = mission.cast.get('getaway')?.vehicle;
+       return {
+         phase: mission.phase, tod: G.tod?.name, step: mission.step?.id || null, fail: mission.failReason, wanted: wanted.level, peak: wanted.peak, seen: wanted.seen, unseenFor: +wanted.unseenFor.toFixed(2),
+         player: { x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2), mode: player.mode, health: Math.round(player.health), ammo: player.ammo, yaw: +player.yaw.toFixed(4), pitch: +player.pitch.toFixed(4), alive: player.alive, shots: player.shotsFired, fp: player.fp, weapon: player.weapons.cur.id, reserve: player.reserve === Infinity ? 'unlimited' : player.reserve },
+         wheel: world.wheel.open, timeScale: G.timeScale, screen: world.downed.kind, xfer: player.xfer ? player.xfer.kind + ':' + player.xfer.phase : null, respawns: world.downed.S.respawns,
+-        robber: { x: +rob.char.pos.x.toFixed(2), y: +rob.char.pos.y.toFixed(2), z: +rob.char.pos.z.toFixed(2), alive: rob.alive, active: rob.active },
+-        car: { x: +car.pos.x.toFixed(2), z: +car.pos.z.toFixed(2), speed: +car.speed.toFixed(2), heading: +car.heading.toFixed(3) },
++        robber: rob && { x: +rob.char.pos.x.toFixed(2), y: +rob.char.pos.y.toFixed(2), z: +rob.char.pos.z.toFixed(2), alive: rob.alive, active: rob.active },
++        car: car && { x: +car.pos.x.toFixed(2), z: +car.pos.z.toFixed(2), speed: +car.speed.toFixed(2), heading: +car.heading.toFixed(3) },
+         cops: police.units.map((u) => ({ x: +u.v.pos.x.toFixed(1), z: +u.v.pos.z.toFixed(1), speed: +u.v.speed.toFixed(1), state: u.state })),
+         traffic: world.traffic.cars.map((v) => ({ x: +v.pos.x.toFixed(1), z: +v.pos.z.toFixed(1) })),
+         officers: police.officers.length, peds: peds.peds.filter((p) => p.alive).length,
+diff --git a/src/main.js b/src/main.js
+index 3868c5c..3a1900d 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -11,7 +11,27 @@ import { makeTod } from './core/tod.js';
+ import { makeVertical } from './core/vertical.js';
+ import { keyOf } from './game/bindings.js';   // (the one table of controls)
+ import { makeLod } from './world/lod.js';
+-import { makePhone } from './phone/link.js';
++let stopped = false;
++let releaseLock;
++let game;
++function notify(type) {
++  if (parent !== window) parent.postMessage({channel:'times-square', type}, location.origin);
++}
++function stop() {
++  if (stopped) return;
++  stopped = true;
++  releaseLock?.();
++  if (document.pointerLockElement) document.exitPointerLock?.();
++  game?.audio?.dispose();
++  game?.renderer?.dispose();
++  game?.renderer?.forceContextLoss();
++}
++window.platformEmbeddedSession = {stop};
++addEventListener('pagehide', stop);
++document.addEventListener('visibilitychange', () => {
++  if (document.hidden) game?.audio?.suspend();
++  else if (!stopped) game?.audio?.resume();
++});
+ // Levels. ?level=<id> picks one; the city (src/data/city.js: Times Square, the west side and the riverfront as one
+ // map) is the default, and ?level=times_square is the same city. ?level=times_square_only is the square on its own as
+ // it was before the city (for comparisons). Showcases were built on downtown and keep it.
+@@ -28,8 +48,14 @@ window.addEventListener('unhandledrejection', (e) => window.__errors.push('unhan
+ }
+ const bootEl = document.getElementById('boot'), bootMsg = document.getElementById('boot-msg'), bootFill = document.getElementById('boot-fill');
+ const yieldFrame = () => new Promise((r) => setTimeout(r, 0));
+-async function bootStep(msg, frac) { if (bootMsg) bootMsg.textContent = msg; if (bootFill) bootFill.style.width = Math.round(frac * 100) + '%'; await yieldFrame(); }
++async function bootStep(msg, frac) {
++  while (document.hidden && !stopped) await new Promise(resolve => document.addEventListener('visibilitychange', resolve, {once:true}));
++  if (stopped) throw Error('Session ended');
++  if (bootMsg) bootMsg.textContent = msg; if (bootFill) bootFill.style.width = Math.round(frac * 100) + '%'; await yieldFrame(); }
+ function fatal(msg) {
++  if (stopped) return;
++  notify(String(msg).includes('already open') ? 'busy' : 'failed');
++  stop();
+   window.__fatal = String(msg); console.error('[fatal] ' + msg);
+   let el = document.getElementById('fatal'); if (!el) { el = document.createElement('div'); el.id = 'fatal'; document.body.appendChild(el); }
+   el.textContent = 'Could not start: ' + msg;
+@@ -56,7 +82,31 @@ async function findModule(rel) {
+ const moduleLoaders = {}, showcaseLoaders = {};
+ 
+ async function main() {
++  if (navigator.locks) {
++    await new Promise((resolve, reject) => {
++      navigator.locks.request('gta-times-square', {ifAvailable:true}, lock => {
++        if (!lock) return reject(Error('GTA Times Square is already open in another tab.'));
++        return new Promise(release => { releaseLock = release; resolve(); });
++      }).catch(reject);
++    });
++  }
+   const params = readParams();
++  const canvas = document.getElementById('game');
++  const gl = canvas.getContext('webgl2', {powerPreference:'high-performance', antialias:false});
++  if (!gl) throw Error('WebGL 2 unavailable');
++  canvas.addEventListener('webglcontextlost', () => fatal('Graphics context lost'));
++  const info = gl.getExtension('WEBGL_debug_renderer_info');
++  const gpu = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
++  const cores = navigator.hardwareConcurrency || 8;
++  const memory = navigator.deviceMemory || 8;
++  const low = params.q === 'low' || memory <= 4 || cores <= 2 ||
++    (cores <= 4 && /Intel|Mali|Adreno/i.test(gpu)) ||
++    /SwiftShader|llvmpipe|Intel.*(?:UHD Graphics 6[01]|HD Graphics [45])/i.test(gpu) ||
++    gl.getParameter(gl.MAX_TEXTURE_SIZE) < 8192 || !gl.getExtension('EXT_color_buffer_float');
++  params.autostart = '1';
++  if (low) Object.assign(params, {q:'low', pipe:'base', traffic:'7', peds:'24',
++    chars:'retro', noclutter:'1', rain:'lite', vehprobe:'0', tl:'0'});
++  let cap = low ? 30 : 60;
+   const levelId = LEVELS[params.level] ? params.level : params.show ? 'downtown' : LEVEL_DEFAULT;
+   if (params.level && !LEVELS[params.level]) console.warn('[boot] unknown level "' + params.level + '", using ' + levelId);
+   const { level, surfaceAt, groundY } = await LEVELS[levelId]();
+@@ -69,19 +119,18 @@ async function main() {
+   }
+   for (const rel of ["./render/index.js", ...Object.values(MODULE_PATHS)]) { const l = await findModule(rel); if (l) moduleLoaders[rel] = l; }
+   if (params.show) for (const rel of [`./${params.show}/showcase.js`, `./world/${params.show}/showcase.js`]) { const l = await findModule(rel); if (l) showcaseLoaders[rel] = l; }
+-  const canvas = document.getElementById('game');
+   const testMode = !!(params.shot || params.show || params.step || params.q === 'test');
+-  const G = {
++  const G = game = {
+     THREE, params, level, surfaceAt, groundY,
+     rng: makeRng(Number(params.seed || level.seed)),
+     events: makeEvents(),
+     time: { t: 0, dt: 0, frame: 0 },
+     quality: pickQuality(params.q || (testMode ? 'test' : 'high')),
+-    assets: makeAssets(),
++    assets: makeAssets(low),
+     collision: makeCollision(),
+     input: makeInput(canvas, { padLook: params.padlook, phoneSpread: params.phonespread }),
+     scene: new THREE.Scene(),
+-    camera: new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 2500),
++    camera: new THREE.PerspectiveCamera(55, 16 / 9, 0.1, low ? 430 : 2500),
+     renderer: null, render: null, mats: null,
+     mods: {}, testMode,
+     hud: document.getElementById('hud'),
+@@ -125,17 +174,19 @@ async function main() {
+     catch (e) { console.error('[boot] render pipeline failed, using baseline: ' + (e && e.stack || e)); }
+   }
+   if (!G.render) G.render = await (await import('./core/baseline_render.js')).create(G, canvas);
++  G.renderer.debug.onShaderError = () => queueMicrotask(() => fatal('Shader compilation failed'));
+   // Internal resolution. The picture is rendered at the display's own device pixels (a Retina
+   // screen is devicePixelRatio 2, so four times the pixels of the window), capped at 2. `?pr=1.5`
+   // pins it; key P cycles auto / 1x / 1.5x / 2x; in auto the loop below lowers it only to protect
+   // a 30 fps floor. Frame rate above that floor is deliberately traded for sharpness.
+-  const prCap = () => Math.min(window.devicePixelRatio || 1, 2);
++  const prCap = () => Math.min(devicePixelRatio || 1, low ? 1 : 2,
++    Math.sqrt((low ? 1050000 : 4200000) / Math.max(1, innerWidth * innerHeight)));
+   let prMode = params.pr ? 'pinned' : 'auto';
+   let dynPr = params.pr ? Number(params.pr) : prCap();
+   const resize = () => {
+     const w = Number(params.w) || window.innerWidth, h = Number(params.h) || window.innerHeight;
+     if (prMode === 'auto' && dynPr > prCap()) dynPr = prCap();   // the window moved to a lower-density display
+-    G.render.resize(w, h, dynPr * (testMode ? 1 : G.quality.scale));
++    G.render.resize(w, h, Math.min(dynPr, prCap()) * (testMode ? 1 : G.quality.scale));
+   };
+   // A short on-screen note (resolution changes). Lives outside the HUD so it also works in showcases.
+   let noteEl = null, noteTimer = 0;
+@@ -215,16 +266,14 @@ async function main() {
+         G.mods[name] = mod; G[name] = mod;
+         if (mod && mod.update) G.onUpdate((dt) => mod.update(dt), i * 10, name);
+         if (params.bench) console.log(`[boot] ${name} ${(performance.now() - t0).toFixed(0)} ms`);
+-      } catch (e) { console.error(`[boot] module ${name} failed: ` + (e && e.stack || e)); }
++      } catch (e) {
++        if (name === 'game' || e instanceof RangeError) throw e;
++        console.error(`[boot] module ${name} failed: ` + (e && e.stack || e)); }
+     }
+   }
+ 
+   if (G.render.lightState) G.render.lightState.cat = 'dynamic';
+ 
+-  // the phone as a controller (src/phone/link.js): the QR code on K, and the link to the phone's page
+-  G.phone = makePhone(G);
+-  G.onUpdate((dt) => G.phone.update(dt), 990, 'phone');
+-
+   // Fixed-step control for tests (defined before the camera shots, which may run frames to stage a scene).
+   window.__advance = (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) tick(dt); return window.__frames; };
+ 
+@@ -249,6 +298,7 @@ async function main() {
+   // G.timeScale slows the whole simulation (the weapon wheel sets it); G.time.realDt is the unscaled step.
+   G.timeScale = 1;
+   function tick(realDt, presentationDt = realDt) {
++    if (stopped || document.hidden) return;
+     G.time.presentationDt = presentationDt;
+     const dt = realDt * G.timeScale;
+     G.time.realDt = realDt; G.time.dt = dt; G.time.t += dt; G.time.frame++;
+@@ -281,7 +331,7 @@ async function main() {
+   window.__shot = (name) => G.shots.apply(name);
+   window.__stats = () => ({
+     ...(G.render.stats ? G.render.stats() : {}), pipeline: G.render.kind || 'full', mats: G.mats.isStub ? 'stub' : 'real',
+-    fps: fpsAvg ? +(1 / fpsAvg).toFixed(1) : 0, frames: window.__frames, mods: Object.keys(G.mods),
++    cap, low, fps: fpsAvg ? +(1 / fpsAvg).toFixed(1) : 0, frames: window.__frames, mods: Object.keys(G.mods),
+     state: G.game && G.game.debugState ? G.game.debugState() : null, errors: window.__errors.length, tod: G.tod.name,
+   });
+ 
+@@ -291,22 +341,15 @@ async function main() {
+     window.__settle = settle;
+     if (params.step) { tick(1 / 60); return; }
+   }
+-  G.render.preloadSkies?.();
+-  // The display's refresh rate, from a few empty animation frames before the game starts drawing.
+-  // With vertical sync a frame that misses one refresh waits for the next, so a 60 Hz screen can
+-  // only show 60 or 30 fps, while a 120 Hz one can also show 40. The floor below is set from that.
+-  const refreshHz = await new Promise((done) => {
+-    const ts = []; const step = (t) => { ts.push(t); if (ts.length < 12) requestAnimationFrame(step); else { const d = ts.slice(1).map((v, i) => v - ts[i]).sort((a, b) => a - b); done(1000 / Math.max(1, d[d.length >> 1])); } };
+-    requestAnimationFrame(step); setTimeout(() => done(60), 1500);
+-  });
+-  G.refreshHz = refreshHz;
++  if (!low) G.render.preloadSkies?.();
++  G.refreshHz = cap;
+   if (!testMode) {
+     await bootStep('Preparing streets', 0.96);
+     if (G.render.warmed === false) {
+       // These are the normal first frames: cells upload their geometry, the first vehicle probe
+       // captures the street and the renderer prepares materials that are initially out of view.
+       const warmStart = performance.now();
+-      while (!G.render.warmed && performance.now() - warmStart < 30000) {
++      while (!stopped && !G.render.warmed && performance.now() - warmStart < 30000) {
+         await new Promise(requestAnimationFrame);
+         tick(1 / 60);
+         if (tick.renderFailed) throw Error('The city renderer failed during loading');
+@@ -319,47 +362,44 @@ async function main() {
+     bootEl.classList.add('done');
+     setTimeout(() => { bootEl.hidden = true; }, 700);
+   }
+-  // Step down below 32 fps where the screen can show something between 30 and 60 (so a drop to 30
+-  // moves up to 40); on a 60 Hz screen a steady 30 is the floor itself, so only a real shortfall counts.
+-  const fpsFloor = refreshHz > 90 ? 32 : 28.5;
+-  let last = performance.now(), dynCount = 0, dynLast = 'hold', dynHoldUntil = 0, dynGood = 0, dynSlow = 0, dynWait = 60000, dynUpAt = -1e9;
+-  const loop = (now) => {
+-    const elapsed = Math.max(.0005, (now - last) / 1000); last = now;
+-    const real = Math.min(.05, elapsed);
+-    fpsAvg = fpsAvg ? fpsAvg * 0.95 + real * 0.05 : real;
+-    tick(real, Math.min(.25, elapsed));
+-    if (!window.__ready && window.__frames >= 3 && G.assets.pending === 0 && G.render?.warmed !== false) window.__ready = true;   // (warmed: the render's load-time prime has run)
+-    // Adaptive resolution, from the frame rate the player actually gets (the GPU timer query proved
+-    // unreliable here). It starts at the display's native resolution and only protects a 30 fps
+-    // floor: one step down (a quarter of a pixel ratio) when the rate falls below the floor (32 fps,
+-    // see fpsFloor above), one step back up when it holds above 45 (a step up costs at most a third
+-    // more pixels, so 45 cannot land under the floor). A step up that had to be taken back is not
+-    // retried for 30 seconds. The first seconds are ignored: shaders are still compiling.
+-    if (prMode === 'auto' && !G.render.upscaling && window.__frames > 240 && ++dynCount >= 45) {   // (the temporal upscaler renders at a fixed internal scale: nothing to step)
+-      dynCount = 0;
+-      const fps = 1 / fpsAvg, cap = prCap();
+-      let next = dynPr;
+-      // A step reallocates every render target (a long frame) and changes how sharp the picture is, so
+-      // steps must be rare: after any step down nothing goes back up for 20 s (30 s if the step it undid
+-      // was a step up), and a step up needs the rate to have held for three checks in a row (2.25 s).
+-      // On a dense display (2x) one more rule comes first: a rate that keeps missing refreshes there
+-      // (60 and 30 fps frames mixed: judder) is worse than a picture rendered
+-      // at 1.75x and sharpened, so three slow checks in a row at full resolution trade the last quarter
+-      // step for a steady rate (?steady=0 turns this off). It is tried back up after a minute, and each
+-      // time that has to be undone the wait doubles.
+-      const smooth = Math.min(refreshHz, 60) * 0.93;
+-      if (fps < fpsFloor) { next = Math.max(0.75, dynPr - 0.25); dynHoldUntil = now + (dynLast === 'up' ? 30000 : 20000); dynLast = 'down'; dynGood = 0; dynSlow = 0; }
+-      else if (params.steady !== '0' && cap >= 1.75 && dynPr > cap - 0.01 && fps < smooth) {
+-        dynGood = 0;
+-        if (++dynSlow >= 3) { next = cap - 0.25; if (now - dynUpAt < 25000) dynWait = Math.min(480000, dynWait * 2); dynHoldUntil = now + dynWait; dynLast = 'down'; dynSlow = 0; }
++  let last = 0, deadline = 0, sampleStart = 0, samples = 0, slow = 0, raf;
++  function loop(now) {
++    if (stopped || document.hidden) return;
++    raf = requestAnimationFrame(loop);
++    if (now + 0.5 < deadline) return;
++    const interval = 1000 / cap;
++    deadline = deadline && now - deadline < interval ? deadline + interval : now + interval;
++    const elapsed = last ? Math.max(.001, (now - last) / 1000) : 1 / cap;
++    last = now;
++    fpsAvg = fpsAvg ? fpsAvg * .95 + elapsed * .05 : elapsed;
++    try {
++      tick(Math.min(.05, elapsed), Math.min(.25, elapsed));
++      if (tick.renderFailed || gl.isContextLost()) throw Error('Rendering failed');
++      if (!window.__ready && !G.assets.pending && G.render.warmed !== false) window.__ready = true;
++      if (!sampleStart) { sampleStart = now; return; }
++      samples++;
++      if (now - sampleStart < 2500) return;
++      const fps = 1000 * samples / (now - sampleStart);
++      sampleStart = now;
++      samples = 0;
++      if (gl.getError() === gl.OUT_OF_MEMORY) throw Error('Out of graphics memory');
++      slow = fps < cap * .83 ? slow + 1 : 0;
++      if (slow >= 2) {
++        if (fps < 32) cap = 30;
++        const next = Math.min(dynPr, Math.max(.5, dynPr * .8));
++        if (next < dynPr) { dynPr = next; resize(); }
++        slow = 0;
+       }
+-      else if ((dynPr < cap - 0.26 ? fps > 45 : fps > smooth) && dynPr < cap - 0.01 && now > dynHoldUntil) { dynSlow = 0; if (++dynGood >= 3) { next = Math.min(cap, dynPr + 0.25); dynLast = 'up'; dynGood = 0; dynUpAt = now; } }
+-      else { dynLast = 'hold'; dynGood = 0; dynSlow = 0; }
+-      if (Math.abs(next - dynPr) > 0.01) { dynPr = +next.toFixed(2); resize(); fpsAvg = 1 / 38; }
+-    }
+-    requestAnimationFrame(loop);
+-  };
+-  requestAnimationFrame(loop);
++    } catch (error) { fatal(error); }
++  }
++  function schedule() {
++    cancelAnimationFrame(raf);
++    last = deadline = samples = sampleStart = slow = 0;
++    if (!document.hidden && !stopped) raf = requestAnimationFrame(loop);
++  }
++  document.addEventListener('visibilitychange', schedule);
++  notify('ready');
++  schedule();
+ }
+ 
+ main().catch((e) => fatal(e && e.stack || e));
+diff --git a/src/materials/defs.js b/src/materials/defs.js
+index 8c265fb..1080991 100644
+--- a/src/materials/defs.js
++++ b/src/materials/defs.js
+@@ -11,7 +11,7 @@
+ //   paint     0..1 cover of a paint layer in `paintColor` over the base, paintRough its roughness
+ //   wetHi/wetLo  wet roughness on high points / in pits (ground kinds), relief: stones poking out of puddle rims
+ //   wet       scale on the global wetness (0 = always dry)
+-const PA = '/assets/materials/';
++const PA = './assets/materials/';
+ // res: colour and normal map size; armRes: the packed AO / roughness / metal map (it carries no fine detail, so it can stay smaller)
+ const ph = (id, res = '1k', diff = 'diff', armRes = res) => ({ alb: `${PA}${id}/${id}_${diff}_${res}.jpg`, nor: `${PA}${id}/${id}_nor_gl_${res}.jpg`, arm: `${PA}${id}/${id}_arm_${armRes}.jpg` });
+ 
+diff --git a/src/render/index.js b/src/render/index.js
+index b8797e2..c7f5a4e 100644
+--- a/src/render/index.js
++++ b/src/render/index.js
+@@ -522,7 +522,8 @@ export async function create(G, canvas) {
+       const autoMW = scene.matrixWorldAutoUpdate;
+       if (autoMW) { scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; }
+       renderer.shadowMap.needsUpdate = !api.noShadowRedraw;   // (noShadowRedraw: a measuring aid, see tools/perf.mjs)
+-      if (!api.noShadowRedraw && P.movershadow !== '0') wideShadowsWithoutMovers();
++      // Allocate every shadow sampler before holding any maps back for split passes.
++      if (G.time.frame > 1 && !api.noShadowRedraw && P.movershadow !== '0') wideShadowsWithoutMovers();
+       let tp = 0;
+       if (profOn) {
+         stage.casc = cascades.lights.map((l) => (l.shadow.needsUpdate ? 1 : 0)).join(''); stage.spots = lights.spotPool.filter((l) => l.castShadow && l.shadow.needsUpdate).length;
+diff --git a/src/world/buildings/index.js b/src/world/buildings/index.js
+index a1921a3..dc2dee6 100644
+--- a/src/world/buildings/index.js
++++ b/src/world/buildings/index.js
+@@ -42,7 +42,7 @@ export async function create(G) {
+   const W0 = worldFrame(bCore);
+   for (const lot of level.lots) {
+     if (lot.custom) continue;                     // built by src/world/landmarks (a one-off, not a facade from the kit)
+-    const B = lot.outer ? bOuter : bCore, lod = lot.outer || (G.params.wslod && lot.district === 'west_side') ? 1 : 0;
++    const B = lot.outer ? bOuter : bCore, lod = G.quality.name === 'low' || lot.outer || (G.params.wslod && lot.district === 'west_side') ? 1 : 0;
+     const r = G.rng.fork('bld_' + lot.id + '_' + lot.seed);
+     const S0 = STYLES[lot.style] || STYLES.brick_commercial, S1 = level.variety ? varyStyle(S0, G.rng.fork('vary_' + lot.id + '_' + lot.seed)) : S0;
+     // (lot.litK: a lot may have fewer windows lit than its style, as the west side does toward the river)
+diff --git a/src/world/landmarks/port_authority.js b/src/world/landmarks/port_authority.js
+index 53c478e..558343f 100644
+--- a/src/world/landmarks/port_authority.js
++++ b/src/world/landmarks/port_authority.js
+@@ -25,7 +25,7 @@ const signBase = 10.05,
+   signHeight = 12.573,
+   eastWidth = 21.374,
+   northWidth = 22.39;
+-const textureRoot = '/assets/world/port-authority/';
++const textureRoot = './assets/world/port-authority/';
+ 
+ function canvasTexture(width, height, draw) {
+   const canvas = document.createElement('canvas');
+diff --git a/src/world/lod.js b/src/world/lod.js
+index 2a0123d..d62a0cd 100644
+--- a/src/world/lod.js
++++ b/src/world/lod.js
+@@ -10,7 +10,7 @@ import * as THREE from 'three';
+ const HYST = 24;   // metres of hysteresis, so a camera standing on a cell's range does not flip it every frame
+ 
+ export function makeLod(G) {
+-  const cells = (G.level.cells || []).map((c, i) => ({ ...c, i, near: true, dist: 0, objs: [] }));
++  const cells = (G.level.cells || []).map((c, i) => ({ ...c, range: c.range * (G.quality.name === 'low' ? 0.55 : 1), i, near: true, dist: 0, objs: [] }));
+   const on = cells.length > 1 && G.params.lod !== '0';
+   const cellAt = (x, z) => {
+     for (const c of cells) if (x >= c.minX && x < c.maxX && z >= c.minZ && z < c.maxZ) return c.i;
+@@ -110,7 +110,7 @@ export function makeLod(G) {
+   const cp = new THREE.Vector3();
+   // Once, before the first frame: draw every cell's detail into a 1-pixel target, so its buffers are on the GPU and its
+   // shaders compiled before the player first comes near it (otherwise the first sight of a street is a long frame).
+-  let warmed = false;
++  let warmed = G.quality.name === 'low';
+   function prewarm() {
+     warmed = true;
+     const R = G.renderer; if (!R) return;
+diff --git a/src/world/props/models.js b/src/world/props/models.js
+index b7da3c9..776fe50 100644
+--- a/src/world/props/models.js
++++ b/src/world/props/models.js
+@@ -8,7 +8,7 @@ export async function loadModels(G) {
+   const models = {};
+   await Promise.all(IDS.map(async (id) => {
+     try {
+-      const scene = await G.assets.gltf(`/assets/props/${id}/${id}_1k.gltf`);
++      const scene = await G.assets.gltf(`./assets/props/${id}/${id}_1k.gltf`);
+       scene.updateMatrixWorld(true);
+       const box = new THREE.Box3().setFromObject(scene), c = box.getCenter(new THREE.Vector3());
+       const fix = new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z);

@@ -115,7 +115,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
   const [accountError, setAccountError] = useState("");
   const [saveData, setSaveData] = useState<GameSaveData | null>(null);
   const [tab, setTab] = useState<"games" | "media">("games");
-  const [mediaGameId, setMediaGameId] = useState<PlatformGameId>("gta6-free-trial");
+  const [mediaGameId, setMediaGameId] = useState<PlatformGameId>("gta-times-square");
   const mediaGame = platformGames.find((game) => game.id === mediaGameId);
   const [session, setSession] = useState<PlatformGame | null>(null);
   const [history, setHistory] = useState<PlatformHistory>({ favorites: [] });
@@ -320,6 +320,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
     <>
       <main
         inert={Boolean(session)}
+        data-times-square-session={session?.id === "gta-times-square" || undefined}
         data-among-us-session={session?.id === "among-us" || undefined}
         className={styles.platform}
         data-visible={visible || undefined}

@@ -29,7 +29,10 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
   const sessionRoot = useRef<HTMLDivElement>(null);
   const playStarted = useRef<number | null>(null);
   const playedMs = useRef(0);
+  const timesSquare = game.id === "gta-times-square";
   const amongUs = game.id === "among-us";
+  const [forceLow, setForceLow] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [phase, setPhase] = useState<LaunchPhase>("loading");
   const [attempt, setAttempt] = useState(0);
@@ -40,6 +43,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
     const element = frame.current;
     if (element?.contentWindow) {
       try {
+        if (element.dataset.timesSquare) element.contentWindow.platformEmbeddedSession?.stop();
         element.contentWindow.postMessage({ channel: "platform-host", type: "stop" }, window.location.origin);
         element.contentWindow.stillwaterEmbed?.stop();
         element.contentDocument?.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => {
@@ -55,12 +59,14 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
   }
 
   function retry() {
+    setBusy(false);
     setPhase("loading");
     setAttempt((current) => current + 1);
   }
 
   function retryInPerformanceMode() {
-    onRetryPerformance();
+    if (timesSquare) setForceLow(true);
+    else onRetryPerformance();
     retry();
   }
 
@@ -73,6 +79,20 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
       }
       if (event.data?.channel === "stillwater-embed" && event.data.type === "error") {
         setPhase("failed");
+        return;
+      }
+      if (timesSquare && event.data?.channel === "times-square") {
+        if (event.data.type === "busy") {
+          setBusy(true);
+          setPhase("failed");
+        } else if (event.data.type === "failed") {
+          if (playStarted.current !== null) playedMs.current += performance.now() - playStarted.current;
+          playStarted.current = null;
+          setPhase("failed");
+        } else if (event.data.type === "ready") {
+          playStarted.current ??= performance.now();
+          setPhase("playing");
+        }
         return;
       }
       if (amongUs && event.data?.channel === "among-us") {
@@ -109,9 +129,13 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
 
     window.addEventListener("message", receiveMessage);
     return () => window.removeEventListener("message", receiveMessage);
-  }, [amongUs]);
+  }, [amongUs, timesSquare]);
 
   function checkFrame(element: HTMLIFrameElement) {
+    if (timesSquare && !element.contentWindow?.platformEmbeddedSession) {
+      setPhase("failed");
+      return;
+    }
     if (
       amongUs &&
       typeof element.contentWindow?.platformEmbeddedSession?.stop !== "function" &&
@@ -184,14 +208,20 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
           <section className={styles.gameErrorPanel} role="alert">
             <p className={styles.eyebrow}>GAME STARTUP</p>
             <h2 id="game-error-title">UNABLE TO START GAME</h2>
-            <p>
-              The game could not initialize on your current device. This may be caused by limited system memory,
-              graphics compatibility, or insufficient available resources.
-            </p>
-            <p>Try launching the game in Performance Mode or return to the home screen.</p>
+            {busy ? (
+              <p>GTA Times Square is already open. Close the other session to play here.</p>
+            ) : (
+              <>
+                <p>
+                  The game could not initialize on your current device. This may be caused by limited system memory,
+                  graphics compatibility, or insufficient available resources.
+                </p>
+                <p>Try launching the game in Performance Mode or return to the home screen.</p>
+              </>
+            )}
             <div className={styles.gameErrorActions}>
-              <button className={styles.featureButton} type="button" onClick={retryInPerformanceMode}>
-                Retry in Performance Mode
+              <button className={styles.featureButton} type="button" onClick={busy ? retry : retryInPerformanceMode}>
+                {busy ? "Retry" : "Retry in Performance Mode"}
               </button>
               <button className={styles.featureButton} type="button" onClick={() => {
                 stopFrame();
@@ -203,10 +233,12 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
           </section>
         </div>
       )}
-      {(!amongUs || phase !== "failed") && <iframe
+      {(!(amongUs || timesSquare) || phase !== "failed") && <iframe
         key={attempt}
         ref={frame}
-        src={phase === "failed" && errorPath ? errorPath : game.launchPath}
+        data-times-square={timesSquare || undefined}
+        src={timesSquare && forceLow ? game.launchPath + "?q=low" :
+          phase === "failed" && errorPath ? errorPath : game.launchPath}
         title={game.title + " gameplay"}
         allow="autoplay; fullscreen"
         onLoad={(event) => checkFrame(event.currentTarget)}

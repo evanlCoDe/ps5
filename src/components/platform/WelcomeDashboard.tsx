@@ -86,7 +86,7 @@ export function WelcomeDashboard({
           <div className={styles.featureArtwork}>
             <Image
               className={styles.featureImage}
-              src={game.cover}
+              src={game.background}
               alt=""
               fill
               sizes="(max-width: 760px) 100vw, 48vw"
@@ -94,17 +94,12 @@ export function WelcomeDashboard({
               unoptimized
             />
             <div className={styles.featureShade} />
+            <Image className={styles.timesSquareMark} src={game.cover} alt="" width={1536} height={1024} unoptimized />
           </div>
-          <span className={styles.featureBadge} aria-hidden="true">
-            <Image src={platformAssets.featuredBadge} alt="" width={1536} height={1024} unoptimized />
-          </span>
+          <HotBadge />
           <div className={styles.featureContent}>
             <span className={styles.featureTag}>FEATURED GAME</span>
             <h2>{game.title}</h2>
-            <p className={styles.featureLicenses}>
-              PlayStation® Licensed<br />
-              Rockstar® Licensed
-            </p>
             <button className={styles.featureButton} type="button" onClick={() => onSelectGame(game.id)}>
               View game <ArrowRight size={15} aria-hidden="true" />
             </button>
@@ -157,12 +152,13 @@ export function WelcomeDashboard({
           </div>
           <p>Device details and recommendations are shown in the game&apos;s own compatibility screen.</p>
         </article>
-        {platformGames.filter((entry) => entry.welcomePreview).map((entry) => (
+        {platformGames.filter((entry) => (entry.featured && entry !== game) || entry.welcomePreview).map((entry) => (
           <article className={`${styles.card} ${styles.featureCard}`} key={entry.id} style={{ gridArea: "auto" }}>
             <div className={styles.featureArtwork}>
-              <Image className={styles.featureImage} src={entry.background} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" unoptimized />
+              <Image className={styles.featureImage} src={entry.featured ? entry.cover : entry.background} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" unoptimized />
               <div className={styles.featureShade} />
             </div>
+            {entry.featured && <HotBadge />}
             {entry.id === "among-us" && (
               <span
                 className={`${styles.multiplayerBadge} ${styles.multiplayerCardBadge}`}
@@ -180,6 +176,9 @@ export function WelcomeDashboard({
             )}
             <div className={styles.featureContent}>
               <h2>{entry.title}</h2>
+              {entry.id === "gta6-free-trial" && (
+                <p className={styles.featureLicenses}>PlayStation® Licensed<br />Rockstar® Licensed</p>
+              )}
               <button className={styles.featureButton} type="button" onClick={() => onSelectGame(entry.id)}>
                 View game <ArrowRight size={15} aria-hidden="true" />
               </button>
@@ -188,5 +187,13 @@ export function WelcomeDashboard({
         ))}
       </div>
     </>
+  );
+}
+
+function HotBadge() {
+  return (
+    <span className={styles.featureBadge} aria-hidden="true">
+      <Image src={platformAssets.featuredBadge} alt="" width={1536} height={1024} unoptimized />
+    </span>
   );
 }
