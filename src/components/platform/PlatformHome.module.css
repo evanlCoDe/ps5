@@ -1085,6 +1085,8 @@
 }
 
 .tile[data-tile="gta-times-square"] .tileArt img {
+  /* Center the white lettering while leaving room for the script on the right. */
+  transform: translate(3.6%, 4.4%) scale(0.89);
   object-fit: contain;
 }
 

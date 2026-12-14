@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { checkTimesSquare, TimesSquareCompatibility } from "./TimesSquareCompatibility";
+import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { PlatformGame } from "@/lib/platform-games";
 import { GameInfoPanel } from "@/components/sites/gtgta/GameInfoPanel";
@@ -11,6 +12,7 @@ export function StandaloneGameHome({ game, onLaunch, onMedia }: {
   onLaunch: () => void;
   onMedia: () => void;
 }) {
+  const [result, setResult] = useState<ReturnType<typeof checkTimesSquare> | null>(null);
   const options = useRef<HTMLDialogElement>(null);
 
   return (
@@ -22,10 +24,11 @@ export function StandaloneGameHome({ game, onLaunch, onMedia }: {
           edition={game.edition}
           description={game.description}
           logo={game.cover}
-          onPlay={onLaunch}
+          onPlay={game.id === "gta-times-square" ? () => setResult(checkTimesSquare()) : onLaunch}
           onOptions={() => options.current?.showModal()}
         />
       </div>
+      {result && <TimesSquareCompatibility result={result} onClose={() => setResult(null)} onLaunch={onLaunch} />}
       <dialog ref={options} className={styles.dialog} aria-labelledby="standalone-game-options">
         <button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close options" onClick={() => options.current?.close()}>
           <X aria-hidden="true" />
