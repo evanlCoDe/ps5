@@ -32,10 +32,10 @@ export function checkTimesSquare() {
   const device = /CrOS/.test(ua) ? "ChromeOS" : /Android/.test(ua) ? "Android" :
     /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad" :
     /iPhone|iPod/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows" :
-    /Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Device unknown";
+    /Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Unknown device";
   const browser = /Edg(A|iOS)?\//.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox" :
     /OPR\//.test(ua) ? "Opera" : /Chrome|CriOS/.test(ua) ? "Chrome" :
-    /Version\/.*Safari/.test(ua) ? "Safari" : "Browser unknown";
+    /Version\/.*Safari/.test(ua) ? "Safari" : "Unknown browser";
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   return { device, browser, memory, graphics: graphicsCheck(memory) };
 }
@@ -58,14 +58,14 @@ export function TimesSquareCompatibility({ result, onClose, onLaunch, title }: {
       </button>
       <h2 id="compatibility-title">GAME COMPATIBILITY</h2>
       <div className={styles.panelStack} id="compatibility-description">
-        <p>{device} · {browser}<br />Device RAM {memory ? `≈ ${memory} GB` : "unavailable"}</p>
+        <p>{device} · {browser}<br />Device RAM: {memory ? `≈ ${memory} GB` : "unavailable"}</p>
         {graphics ? (
           <>
             <p><strong>Likely compatible</strong> · WebGL 2 available<br />
-              {graphics.gpu || "GPU name unavailable"} · {graphics.textureSize} px max texture size</p>
+              {graphics.gpu || "GPU name unavailable"} · {graphics.textureSize} px maximum texture size</p>
             <p>Recommended mode · <strong>{graphics.low ? "Performance (30 FPS cap)" : "Standard (60 FPS cap)"}</strong></p>
             <p>{graphics.low && "Limited resources may cause lag or freezing. Close unused tabs before playing. "}
-              Actual frame rates may be lower.{title === "Hillbomb SF" || title === "Forza Horizon 6" ? " The cap preserves graphics settings." : " The game adjusts quality as you play."}</p>
+              Actual frame rates may be lower.{title === "Hillbomb SF" || title === "Forza Horizon 6" ? " The frame rate cap does not change your graphics settings." : " The game adjusts quality as you play."}</p>
             <p>Use a keyboard and mouse or a gamepad.</p>
           </>
         ) : (

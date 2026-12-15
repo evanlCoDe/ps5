@@ -37,7 +37,7 @@ export function StandaloneGameHome({ game, onLaunch, onMedia }: {
       <div className={`${styles.stage} ${styles.singlePanelStage}`}>
         <GameInfoPanel
           title={game.title}
-          status="Pre-Intalled (Ready to Play)"
+          status="Pre-Installed (Ready to Play)"
           edition={game.edition}
           description={game.description}
           logo={game.cover}

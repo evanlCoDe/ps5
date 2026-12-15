@@ -215,8 +215,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
             ) : (
               <>
                 <p>
-                  The game could not initialize on your current device. This may be caused by limited system memory,
-                  graphics compatibility, or insufficient available resources.
+                  The game could not start. Your device may be low on memory or may not support the required graphics features.
                 </p>
                 <p>Try launching the game in Performance Mode or return to the home screen.</p>
               </>

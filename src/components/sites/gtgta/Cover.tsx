@@ -4,7 +4,7 @@ export function Cover() {
   return (
     <section
       id="cover"
-      aria-label="Grand Theft GTA launch screen"
+      aria-label="GTA 6 Free Trial launch screen"
       hidden
     >
       <img
@@ -27,7 +27,7 @@ export function Cover() {
         hidden
       />
       <div className="launch-strip" hidden>
-        <span>Reverse-engineered browser port</span>
+        <span>Unofficial browser game</span>
         <div className="launch-play">
           <button
             type="button"

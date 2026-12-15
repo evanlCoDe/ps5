@@ -34,7 +34,7 @@ html,body {margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);
 <body>
 <main class="screen" id="screen" aria-label="Console connection animation">
   <div class="status" id="status" aria-live="polite" aria-atomic="true">
-    <h1 id="heading">Searching for connections via the internet...</h1>
+    <h1 id="heading">Searching for a connection…</h1>
     <p id="subtitle">This might take a few minutes.</p>
   </div>
   <div class="connection">
@@ -56,14 +56,14 @@ html,body {margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);
     </div>
   </div>
   <button type="button" class="cancel" id="cancel">Cancel</button>
-  <div class="disclosure">Preparing browser connection...</div>
+  <div class="disclosure">Preparing your browser session…</div>
 </main>
 <script>
 (() => {
  const states=[
-  {title:'Searching for connections via the internet...',subtitle:'This might take a few minutes.',duration:4000},
-  {title:'Linking a PS5',subtitle:'',duration:4000},
-  {title:'Checking the network...',subtitle:'',duration:4000}
+  {title:'Searching for a connection…',subtitle:'This might take a few minutes.',duration:4000},
+  {title:'Preparing your PS5 session…',subtitle:'',duration:4000},
+  {title:'Checking the network…',subtitle:'',duration:4000}
  ];
  const screen=document.querySelector('#screen'),status=document.querySelector('#status'),heading=document.querySelector('#heading'),subtitle=document.querySelector('#subtitle'),button=document.querySelector('#cancel');
  let index=0,running=false,timer=0,transition=0;

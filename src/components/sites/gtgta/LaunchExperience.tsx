@@ -12,7 +12,7 @@ export function LaunchExperience({ tablet }: { tablet: boolean }) {
   return (
     <>
       <BrandDefs />
-      <main aria-label="Grand Theft GTA" id="game" data-tablet={tablet ? "" : undefined}>
+      <main aria-label="GTA 6 Free Trial" id="game" data-tablet={tablet ? "" : undefined}>
         <LoadingScreen />
         <div id="frame">
           <video

@@ -19,7 +19,7 @@ export function LoadingScreen() {
       <img
         className="download-logo"
         src={`${basePath}/assets/download-logo.png`}
-        alt="Grand Theft GTA"
+        alt="GTA 6 Free Trial"
         width={1024}
         height={1024}
         draggable="false"

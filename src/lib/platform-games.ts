@@ -35,7 +35,7 @@ export const platformGames: readonly PlatformGame[] = [
     title: "GTA Times Square",
     developer: "Patrick Sun",
     featured: true,
-    description: "Explore the streets of New York City's Times Square in an immersive open-world experience featuring dynamic traffic, realistic city environments, changing weather, and seamless free-roam driving.",
+    description: "Explore Times Square in New York City on foot or by car. Navigate busy streets as traffic and weather change.",
     cover: `${basePath}/assets/times-square/logo.webp`,
     background: `${basePath}/assets/times-square/42nd-street-sunset.jpg`,
     genre: "Open-world driving",
@@ -76,7 +76,7 @@ export const platformGames: readonly PlatformGame[] = [
     id: "hillbomb-sf",
     title: "Hillbomb SF",
     developer: "Aarymanv",
-    description: "Explore a 1:1 recreation of San Francisco in an open-world driving game. Cruise through iconic streets, tackle steep hills, and freely explore the city.",
+    description: "Explore San Francisco in this open-world driving game. Cruise along iconic streets and tackle the city’s steep hills.",
     cover: `${basePath}/assets/hillbomb-sf/logo.webp`,
     background: `${basePath}/assets/hillbomb-sf/background.webp`,
     genre: "Open-world driving",
@@ -136,7 +136,7 @@ export const platformGames: readonly PlatformGame[] = [
     sessionProtocol: "among-us",
     title: "Among Us",
     edition: "Among Us (Browser Edition)",
-    description: "Explore a spaceship, complete tasks, uncover hidden Impostors, and survive intense emergency meetings. Play as a randomly assigned Crewmate or Impostor alongside other players in an online multi-player match.",
+    description: "Join an online multiplayer match as a Crewmate or an Impostor. Complete tasks and identify the Impostors, or sabotage the ship and avoid detection.",
     cover: `${basePath}/assets/among-us/logo.webp`,
     background: `${basePath}/assets/among-us/background.jpg`,
     genre: "Social Deduction",
@@ -153,7 +153,7 @@ export const platformGames: readonly PlatformGame[] = [
       images: [
         { file: "amongmedia1.webp", description: "Crewmate role reveal" },
         { file: "amongmedia2.jpg", description: "Crewmates gathering in a hallway" },
-        { file: "amongmedia3.webp", description: "A crewmate approaching a task in Storage" },
+        { file: "amongmedia3.webp", description: "A Crewmate approaching a task in Storage" },
         { file: "amongmedia4.webp", description: "Players gathered in the lobby" },
         { file: "amongmedia5.webp", description: "An Impostor encounter" },
       ],
@@ -178,7 +178,7 @@ export const platformGames: readonly PlatformGame[] = [
     media: {
       path: `${basePath}/assets/minecraft/`,
       images: [
-        { file: "cherry-grove.png", description: "Pink cherry trees around a river and hillside build" },
+        { file: "cherry-grove.png", description: "Pink cherry trees beside a river and a hillside structure" },
         { file: "grassy-coast.png", description: "A grassy shoreline with an axe in the foreground" },
         { file: "riverside-sunset.png", description: "Wooden steps beside a river at sunset" },
         { file: "underwater-ravine.png", description: "An underwater ravine lit by a glowing block" },
@@ -191,7 +191,7 @@ export const platformGames: readonly PlatformGame[] = [
   {
     id: "escape-room",
     title: "Escape Room: The Lost Archive",
-    description: "You are inside a locked archive. Find hidden clues, solve the locks, restore power and unlock the exit.",
+    description: "You’re locked inside an archive. Find hidden clues, solve puzzles, restore power, and unlock the exit.",
     cover: `${basePath}/assets/escape-room/logo.webp`,
     background: `${basePath}/assets/escape-room/background.webp`,
     genre: "Puzzle",
@@ -218,7 +218,7 @@ export const platformGames: readonly PlatformGame[] = [
   {
     id: "mountain-drift",
     title: "Mountain Drift",
-    description: "Drift through stunning Japanese mountain roads, earn cash, unlock powerful cars, and customize your ride in this immersive 3D browser game. Contains sudden horror imagery and startling sounds.",
+    description: "Drift along winding mountain roads in Japan, earn cash, unlock powerful cars, and customize your ride in this immersive 3D browser game. Contains sudden horror imagery and startling sounds.",
     cover: `${basePath}/assets/mountain-drift/icon.png`,
     background: `${basePath}/assets/mountain-drift/background.png`,
     genre: "Drift racing",
@@ -298,7 +298,7 @@ export const platformGames: readonly PlatformGame[] = [
     title: "Fall Guys",
     edition: "Fall Guys (Browser Edition)",
     description:
-      "Race through colorful obstacle courses, dodge moving traps, slide across icy platforms, and compete through randomized elimination rounds to claim the crown!",
+      "Race through colorful obstacle courses, dodge moving traps, slide across icy platforms, and compete in randomized elimination rounds to claim the crown.",
     cover: `${basePath}/assets/fall-guys/background.webp`,
     background: `${basePath}/assets/fall-guys/background.webp`,
     genre: "Obstacle course",
@@ -313,12 +313,12 @@ export const platformGames: readonly PlatformGame[] = [
     media: {
       path: `${basePath}/assets/fall-guys/`,
       images: [
-        { file: "media-1.webp", description: "Fall Guys contestants on a colorful circular arena" },
+        { file: "media-1.webp", description: "Fall Guys contestants in a colorful circular arena" },
         { file: "media-2.webp", description: "A crowd races up a bright obstacle course" },
         { file: "media-3.webp", description: "Contestants approach the finish line" },
         { file: "media-4.webp", description: "Bean-shaped racers cross a blue finish platform" },
         { file: "media-5.webp", description: "Contestants race through a snowy obstacle course" },
-        { file: "media-6.webp", description: "Players dodge obstacles on a colorful elimination round" },
+        { file: "media-6.webp", description: "Players dodge obstacles during a colorful elimination round" },
       ],
     },
   },
@@ -327,7 +327,7 @@ export const platformGames: readonly PlatformGame[] = [
     title: "Crossy Road",
     edition: "Crossy Road (Browser Edition)",
     description:
-      "Hop across busy roads, ride floating logs, dodge railway trains, and collect coins in this endless voxel arcade game.",
+      "Hop across busy roads, ride floating logs, dodge trains, and collect coins in this endless voxel arcade game.",
     cover: `${basePath}/assets/crossy-road/logo.png`,
     background: `${basePath}/assets/crossy-road/background.png`,
     genre: "Arcade",
@@ -338,10 +338,10 @@ export const platformGames: readonly PlatformGame[] = [
     media: {
       path: `${basePath}/assets/crossy-road/`,
       images: [
-        { file: "media-1.png", description: "A chicken hops past a farm and fence" },
+        { file: "media-1.png", description: "A chicken hops past a farm and a fence" },
         { file: "media-2.png", description: "Cars and logs create a busy crossing" },
         { file: "media-3.png", description: "A player weaves between cars and train tracks" },
-        { file: "media-4.png", description: "Cross a railway while dodging traffic" },
+        { file: "media-4.png", description: "A player crosses the tracks while dodging traffic" },
         { file: "media-5.png", description: "Crossy Road title screen with touch controls" },
         { file: "media-6.png", description: "A collection of voxel characters" },
       ],

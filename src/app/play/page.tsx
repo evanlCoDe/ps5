@@ -5,7 +5,7 @@ export default function Play() {
   return (
     <GameRouteFrame>
       <PhoneGate />
-      <noscript>Enable JavaScript to start Grand Theft GTA.</noscript>
+      <noscript>Enable JavaScript to start GTA 6 Free Trial.</noscript>
     </GameRouteFrame>
   );
 }

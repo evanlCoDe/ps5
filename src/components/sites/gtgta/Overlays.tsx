@@ -25,7 +25,7 @@ export function FullscreenTools() {
         </svg>
       </button>
       <p id="fullscreen-help" role="status" hidden>
-        For fullscreen on mobile, add Grand Theft GTA to your Home Screen,
+        For fullscreen on mobile, add GTA 6 Free Trial to your Home Screen,
         then open it from there.
       </p>
     </div>

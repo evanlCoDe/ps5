@@ -54,7 +54,7 @@ export function ConsoleStartup() {
   const [profile, setProfile] = useState<ConsoleProfile>("ps5");
   const [queueDuration, setQueueDuration] = useState(0);
   const [queuePosition, setQueuePosition] = useState(0);
-  const [queueStatus, setQueueStatus] = useState("Preparing your PS5 session...");
+  const [queueStatus, setQueueStatus] = useState("Preparing your PS5 session…");
   const [statusFading, setStatusFading] = useState(false);
   const [introLeaving, setIntroLeaving] = useState(false);
   const [bootLeaving, setBootLeaving] = useState(false);
@@ -152,8 +152,8 @@ export function ConsoleStartup() {
     }
 
     schedule(() => updateStatus("You're next in line."), durationMs * 0.7);
-    schedule(() => updateStatus("Preparing your selected console..."), durationMs * 0.8);
-    schedule(() => updateStatus("Finalizing session..."), durationMs * 0.9);
+    schedule(() => updateStatus("Preparing your selected console…"), durationMs * 0.8);
+    schedule(() => updateStatus("Finalizing session…"), durationMs * 0.9);
     schedule(() => updateStatus("Session ready."), Math.max(0, durationMs - 650));
     schedule(() => setPhase("ready"), durationMs);
 
@@ -227,7 +227,7 @@ export function ConsoleStartup() {
     const startPosition = randomInteger(2, 8);
     queueStartPosition.current = startPosition;
     setQueuePosition(startPosition);
-    setQueueStatus(`Preparing your ${profile === "ps5-pro" ? "PS5 Pro" : "PS5"} session...`);
+    setQueueStatus(`Preparing your ${profile === "ps5-pro" ? "PS5 Pro" : "PS5"} session…`);
     setQueueDuration(duration);
     setStatusFading(false);
     setPhase("queue");
@@ -321,7 +321,7 @@ export function ConsoleStartup() {
                 className={styles.cloudGlyph}
               />
             </div>
-            <h1 id="console-selection-title">Select Your Cloud Console.</h1>
+            <h1 id="console-selection-title">Select Your Cloud Console</h1>
             <div className={styles.consoleGrid} role="radiogroup" aria-label="Console profile">
               <button
                 ref={(element) => { profileButtons.current.ps5 = element; }}
@@ -341,7 +341,7 @@ export function ConsoleStartup() {
                 <span className={styles.cardSubtitle}>Standard Model</span>
                 <span className={styles.cardDescription}>Standard gaming experience</span>
                 <span className={styles.cardFeature}>Shorter queue times</span>
-                <span className={styles.cardFeature}>High quality graphics</span>
+                <span className={styles.cardFeature}>High-quality graphics</span>
               </button>
               <button
                 ref={(element) => { profileButtons.current["ps5-pro"] = element; }}
@@ -367,7 +367,7 @@ export function ConsoleStartup() {
             <button type="button" className={styles.continueButton} onClick={confirmProfile}>
               Continue <span aria-hidden="true">→</span>
             </button>
-            <p className={styles.profileNote}>Sony® Verified</p>
+            <p className={styles.profileNote}>Unofficial browser experience</p>
           </div>
         </main>
       )}

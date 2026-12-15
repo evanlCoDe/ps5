@@ -30,7 +30,7 @@ export function GameLibrary({
 
   return (
     <section className={styles.libraryView} aria-labelledby="library-title">
-      <h1 id="library-title">Game library</h1>
+      <h1 id="library-title">Game Library</h1>
       <div className={styles.libraryControls}>
         <input aria-label="Search library" placeholder="Search library" value={query} onChange={(event) => setQuery(event.target.value)} />
         <select aria-label="Filter library" value={filter} onChange={(event) => setFilter(event.target.value)}>

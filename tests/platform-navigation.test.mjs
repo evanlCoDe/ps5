@@ -366,7 +366,7 @@ test("platform navigation, search, settings, library and media keep one top-leve
   await page.keyboard.press("ArrowRight");
   await page.getByRole("heading", { name: "Crossy Road", exact: true }).waitFor();
   await page.keyboard.press("ArrowRight");
-  await page.getByRole("heading", { name: "Game library", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Game Library", exact: true }).waitFor();
   const gtaCard = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "GTA 6 Free Trial", exact: true }) });
   await gtaCard.getByRole("button", { name: "Add favorite" }).click();
   await page.getByRole("combobox", { name: "Filter library" }).selectOption("favorites");
@@ -598,7 +598,7 @@ test("Among Us launches on demand, runs an offline bot match, and releases its f
   const preview = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Among Us", exact: true }) });
   await preview.getByRole("button", { name: "View game" }).click();
   const panel = page.getByRole("region", { name: "Among Us", exact: true });
-  await panel.getByText("Pre-Intalled (Ready to Play)", { exact: true }).waitFor();
+  await panel.getByText("Pre-Installed (Ready to Play)", { exact: true }).waitFor();
   await page.locator('[data-active] img[src*="/among-us/background.jpg"]').waitFor({ state: "attached" });
   await page.locator('[data-tile="library"]').click();
   const library = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Among Us", exact: true }) });

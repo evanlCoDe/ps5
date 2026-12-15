@@ -16,8 +16,8 @@ import preorderStyles from "./PreorderPreview.module.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const playHref = basePath + "/play/";
-const gameTitle = "Grand Theft Auto VI";
-const installStatus = "Pre-Installed (Free Trial Version)";
+const gameTitle = "GTA 6 Free Trial";
+const installStatus = "Pre-Installed (Ready to Play)";
 const description = "Jason and Lucia have always known the deck is stacked against them. But when an easy score goes wrong, they find themselves on the darkest side of the sunniest place in America, in the middle of a criminal conspiracy stretching across the state of Leonida — forced to rely on each other more than ever if they want to make it out alive.";
 
 const editions = [
@@ -95,7 +95,7 @@ export function ConsoleHome({
   const [displayMessage, setDisplayMessage] = useState("");
   const time = useSyncExternalStore(subscribeToClock, () => formatTime.format(Date.now()), () => "");
 
-  const hasSearchMatch = gameTitle.toLowerCase().includes(query.trim().toLowerCase());
+  const hasSearchMatch = "Grand Theft Auto VI".toLowerCase().includes(query.trim().toLowerCase());
   const showingPreorder = panel?.view === "preorder";
 
   useEffect(() => {
@@ -293,7 +293,7 @@ export function ConsoleHome({
                     <circle cx="12" cy="12" r="11" fill="currentColor" />
                     <path d="M3.7 5.2C7.8 4 15.2 9.8 19.7 20M20.3 5.2C16.2 4 8.8 9.8 4.3 20" fill="none" stroke="var(--xbox-badge)" strokeWidth="2.35" />
                   </svg>
-                  XBOX
+                  Xbox
                 </span>
                 <span>{gameTitle}</span>
               </p>
@@ -319,14 +319,14 @@ export function ConsoleHome({
                 </div>
               </a>
               <dl>
-                <div><dt>Release Date</dt><dd>November 18, 2026</dd></div>
-                <div><dt>Developer</dt><dd>Rockstar Games</dd></div>
-                <div><dt>Publisher</dt><dd>Rockstar Games</dd></div>
+                <div><dt>Platform</dt><dd>Web browser</dd></div>
+                <div><dt>Format</dt><dd>Free trial</dd></div>
+                <div><dt>Affiliation</dt><dd>Unofficial</dd></div>
               </dl>
             </aside>
 
-            <button type="button" className={styles.offer} data-console-action onClick={() => openPanel("preorder", "Available for Pre-order")}>
-              <span className={styles.offerHeader}>Available for Order <ArrowUpRight size={15} aria-hidden="true" /></span>
+            <button type="button" className={styles.offer} data-console-action onClick={() => openPanel("preorder", "Pre-order Preview")}>
+              <span className={styles.offerHeader}>Pre-order Preview <ArrowUpRight size={15} aria-hidden="true" /></span>
               <span className={styles.cover} aria-hidden="true" />
               <EditionPrices />
             </button>
@@ -468,7 +468,7 @@ export function ConsoleHome({
         <h2 id="compatibility-title">GAME COMPATIBILITY</h2>
         <div className={styles.panelStack} id="compatibility-description">
           <p>For the best gameplay experience, we recommend using a Mac or Windows computer with a keyboard and mouse, or an iPad connected to a compatible keyboard.</p>
-          <p>Gameplay performance may vary depending on your device, browser, browser version, graphics capabilities, available memory, and internet connection.</p>
+          <p>Gameplay performance may vary depending on your device, browser version, graphics capabilities, available memory, and internet connection.</p>
           <p>Smooth gameplay is not guaranteed on every device.</p>
         </div>
         <button type="button" className={styles.primary} onClick={launchGame}>Continue</button>

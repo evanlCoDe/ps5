@@ -74,7 +74,7 @@ export function WelcomeDashboard({
           {(saveData?.totalPlaytimeMs ?? 0) >= 60_000 && (
             <p className={styles.emptyState}>{Math.floor((saveData?.totalPlaytimeMs ?? 0) / 60_000)} min in trial sessions</p>
           )}
-          {!!saveData?.achievements.length && <p className={styles.emptyState}>{saveData.achievements.length} earned achievements</p>}
+          {!!saveData?.achievements.length && <p className={styles.emptyState}>Achievements earned: {saveData.achievements.length}</p>}
           {recentGame && (
             <button className={styles.cardLink} type="button" onClick={() => onSelectGame(recentGame.id)}>
               Continue <ArrowRight size={14} aria-hidden="true" />
@@ -116,7 +116,7 @@ export function WelcomeDashboard({
               height={1024}
               unoptimized
             />
-            <h2>Game library</h2>
+            <h2>Game Library</h2>
           </div>
           <strong className={styles.metric}>
             {platformGames.length} available {platformGames.length === 1 ? "game" : "games"}
@@ -150,7 +150,7 @@ export function WelcomeDashboard({
             <MonitorCheck size={17} aria-hidden="true" />
             <h2>Compatibility</h2>
           </div>
-          <p>Device details and recommendations are shown in the game&apos;s own compatibility screen.</p>
+          <p>Check the game&apos;s compatibility screen for device details and recommendations.</p>
         </article>
         {platformGames.filter((entry) => (entry.featured && entry !== game) || entry.welcomePreview).map((entry) => (
           <article className={`${styles.card} ${styles.featureCard}`} key={entry.id} style={{ gridArea: "auto" }}>
@@ -177,7 +177,7 @@ export function WelcomeDashboard({
             <div className={styles.featureContent}>
               <h2>{entry.title}</h2>
               {entry.id === "gta6-free-trial" && (
-                <p className={styles.featureLicenses}>PlayStation® Licensed<br />Rockstar® Licensed</p>
+                <p className={styles.featureLicenses}>Unofficial game<br />Browser edition</p>
               )}
               <button className={styles.featureButton} type="button" onClick={() => onSelectGame(entry.id)}>
                 View game <ArrowRight size={15} aria-hidden="true" />
