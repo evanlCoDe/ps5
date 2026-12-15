@@ -70,7 +70,8 @@ test("Times Square launches on demand, pauses, recovers and exits", async (t) =>
   assert.equal(info.state.phase, "roam");
   assert.equal(info.cap, 30);
   assert.equal(info.errors, 0);
-  assert.ok(requests.some(url => url.includes("/assets/lite/")));
+  assert.ok(requests.some(url => url.includes("/assets/materials/")));
+  assert.ok(!requests.some(url => url.includes("/assets/lite/")));
   await game.evaluate(() => {
     Object.defineProperty(document, "hidden", {value:true, configurable:true});
     document.dispatchEvent(new Event("visibilitychange"));

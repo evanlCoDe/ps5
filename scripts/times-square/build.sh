@@ -15,3 +15,4 @@ node "$root/scripts/times-square/assets.mjs"
 npm run build -- --base ./
 mkdir -p "$root/public/times-square"
 rsync -a --delete dist/ "$root/public/times-square/"
+node "$root/scripts/install-framegen.mjs" times-square

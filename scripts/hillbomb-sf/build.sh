@@ -17,3 +17,4 @@ mkdir large-assets
 node "$root/scripts/hillbomb-sf/pages.mjs" dist large-assets
 mkdir -p "$root/public/hillbomb-sf"
 rsync -a --delete dist/ "$root/public/hillbomb-sf/"
+node "$root/scripts/install-framegen.mjs" hillbomb-sf

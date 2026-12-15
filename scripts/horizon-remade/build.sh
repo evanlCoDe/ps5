@@ -15,3 +15,4 @@ cp LICENSE dist/
 sed 's|(public/|(|g' THIRD_PARTY_NOTICES.md > dist/THIRD_PARTY_NOTICES.md
 mkdir -p "$root/public/horizon-remade"
 rsync -a --delete dist/ "$root/public/horizon-remade/"
+node "$root/scripts/install-framegen.mjs" horizon-remade
