@@ -1,0 +1,106 @@
+diff --git a/index.html b/index.html
+index 3361f29..8b9a37b 100644
+--- a/index.html
++++ b/index.html
+@@ -6,2 +6,2 @@ if (/[?&]sandbox\b/.test(location.search)) try { Object.defineProperty(window, '
+ </script></head>
+-<body><script type="module" src="/src/main.js"></script></body></html>
++<body><script type="module" src="/src/session.js"></script></body></html>
+diff --git a/src/main.js b/src/main.js
+index 86e6399..4985f7b 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -23,3 +23,3 @@ import { loadCarAssets } from './vehicle/models.js';
+ import { setMode, MODES } from './game/modes.js';
+-import { resolveQuality, installQualityBenchmark, createDynRes } from './game/quality.js';
++import { resolveQuality } from './game/quality.js';
+ import { initTexpack } from './world/texpack.js';
+@@ -38,3 +38,2 @@ await frame2();
+ 
+-if (params.has('memtrack')) { await import(/* @vite-ignore */ (location.port === '5190' ? '' : 'http://127.0.0.1:5190') + '/dev/memtrack.js?' + Date.now()); window.__memtrackHook?.(THREE); } // dev: GPU memory accounting (__gpumem)
+ // presets low / medium / high / ultra (game/quality.js): ?q= > saved > GPU auto-detect on the first run
+@@ -42,2 +41,3 @@ const quality = resolveQuality(params);
+ const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
++window.platformEmbeddedSession.attachRenderer(renderer);
+ texWarm.install(renderer);      // (perf r3) textures uploaded in the background as they load, not on their first draw
+@@ -72,2 +72,3 @@ const input = createInput(renderer.domElement);
+ const audio = createAudio();
++window.platformEmbeddedSession.attachAudio(audio);
+ const G = createGame({ scene, world, env, input, camera, audio, post, quality });
+@@ -76,5 +77,4 @@ G.economy = createEconomy(G);
+ G.economy.load();
+-installQualityBenchmark(G, quality);
++
+ G.quality = quality;
+-G.dynres = createDynRes({ renderer, post, quality, enabled: G.economy.settings.dynres !== false && !params.has('nodynres') });
+ G.hud = createHud(G);
+@@ -158,5 +158,5 @@ const TITLE_V2 = MAP_V2 ? [
+ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight); });
+-const clock = new THREE.Clock();
++
+ let titleT = 0, titlePadDir = 0;
+-function frame(dt) {
++function frame(dt, draw = true) {
+   texWarm.update();
+@@ -189,3 +189,3 @@ function frame(dt) {
+     applyLook();
+-    post.render(dt);
++    if (draw) post.render(dt);
+     input.endFrame();
+@@ -196,3 +196,3 @@ function frame(dt) {
+   const ov = G.renderOverride;
+-  if (ov) { ov.update?.(dt); G.menus?.update?.(dt); ov.render(renderer, dt); input.endFrame(); return; }
++  if (ov) { ov.update?.(dt); G.menus?.update?.(dt); if (draw) ov.render(renderer, dt); input.endFrame(); return; }
+   if (G.state === 'play') {
+@@ -213,3 +213,3 @@ function frame(dt) {
+   post.grade.uniforms.uDamage.value = G.player.mode === 'foot' ? Math.max(0, (40 - G.player.health) / 40) : 0;
+-  post.render(dt);
++  if (draw) post.render(dt);
+   input.endFrame();
+@@ -283,3 +283,3 @@ boot.classList.add('out');
+ setTimeout(() => boot.remove(), 900);
+-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (!window.__manual) { const t0 = performance.now(); G.dynres?.begin(); frame(dt); G.dynres?.update(G.state === 'play' && !G.photo?.active, performance.now() - t0); } });
++window.platformEmbeddedSession.start(frame);
+ 
+diff --git a/src/ui/tabs.js b/src/ui/tabs.js
+index b031717..6c46e0d 100644
+--- a/src/ui/tabs.js
++++ b/src/ui/tabs.js
+@@ -204,3 +204,2 @@ export function registerBuiltinTabs(G) {
+         { label: 'Quality preset', help: 'Shadows, anti-aliasing, resolution, texture size, map streaming and traffic. Low fits ~2 GB of video memory, High ~3.5 GB. Applies after a restart.', opts: [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']], get: () => s.quality, set: v => { s.quality = v; s.qualityAuto = false; save('quality'); } },
+-        { label: 'Dynamic resolution', help: 'Lowers the render resolution for a moment when the frame rate drops below 60, so driving stays smooth.', opts: [[true, 'On'], [false, 'Off']], get: () => s.dynres !== false, set: v => { s.dynres = v; if (G.dynres) G.dynres.enabled = v; save('dynres'); } },
+         { label: 'Restart to apply', help: 'Saves your progress and reloads the game with the chosen quality.', action: () => { G.economy.save(); location.reload(); } },
+diff --git a/src/world/assets.js b/src/world/assets.js
+index 66a9087..f8e693f 100644
+--- a/src/world/assets.js
++++ b/src/world/assets.js
+@@ -99,3 +99,10 @@ export async function loadAssets(r, progress = () => {}) {
+   const tick = () => progress(++done / total);
+-  const jobs = CORE.map(k => load(k).ready.then(tick));
++  let cursor = 0;
++  // Each material can decode multiple full-size textures at once.
++  const jobs = Array.from({ length: window.platformEmbeddedSession.fps === 30 ? 2 : 6 }, async () => {
++    while (cursor < CORE.length) {
++      await load(CORE[cursor++]).ready;
++      tick();
++    }
++  });
+   for (const k of hdrKeys) {
+diff --git a/src/world/v2/mapdata.js b/src/world/v2/mapdata.js
+index f2c3bb3..cabf2c1 100644
+--- a/src/world/v2/mapdata.js
++++ b/src/world/v2/mapdata.js
+@@ -26,3 +26,12 @@ export async function loadMapData(progress = () => {}) {
+   const tick = () => { let g = 0; for (const v of got.values()) g += v; progress(Math.min(1, g / (totalAll || 1))); };
+-  const bufs = await Promise.all(files.map(f => fetchBuf(f, (n) => { got.set(f, n); tick(); }).then(gunzip)));
++  // Bound simultaneous compressed buffers and decompression streams.
++  const bufs = [];
++  let cursor = 0;
++  async function worker() {
++    while (cursor < files.length) {
++      const i = cursor++, f = files[i];
++      bufs[i] = await gunzip(await fetchBuf(f, n => { got.set(f, n); tick(); }));
++    }
++  }
++  await Promise.all(Array.from({ length: window.platformEmbeddedSession.fps === 30 ? 1 : 3 }, worker));
+   const [hBuf, sBuf, rBuf, bBuf, xBuf] = bufs;

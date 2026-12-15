@@ -52,6 +52,7 @@ test("Welcome dashboard includes a card for every game", async (context) => {
   await welcome(page);
   for (const title of [
     "GTA 6 Free Trial",
+    "Hillbomb SF",
     "Among Us",
     "Minecraft",
     "Escape Room: The Lost Archive",
@@ -118,6 +119,7 @@ test("game tabs and welcome cards follow the requested order", async (context) =
   await welcome(page);
   const expected = [
     "GTA 6 Free Trial",
+    "Hillbomb SF",
     "Among Us",
     "Minecraft",
     "Escape Room: The Lost Archive",

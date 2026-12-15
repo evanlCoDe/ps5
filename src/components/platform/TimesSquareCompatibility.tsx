@@ -40,7 +40,8 @@ export function checkTimesSquare() {
   return { device, browser, memory, graphics: graphicsCheck(memory) };
 }
 
-export function TimesSquareCompatibility({ result, onClose, onLaunch }: {
+export function TimesSquareCompatibility({ result, onClose, onLaunch, title }: {
+  title: string;
   result: ReturnType<typeof checkTimesSquare>;
   onClose: () => void;
   onLaunch: () => void;
@@ -64,11 +65,11 @@ export function TimesSquareCompatibility({ result, onClose, onLaunch }: {
               {graphics.gpu || "GPU name unavailable"} · {graphics.textureSize} px max texture size</p>
             <p>Recommended mode · <strong>{graphics.low ? "Performance (30 FPS cap)" : "Standard (60 FPS cap)"}</strong></p>
             <p>{graphics.low && "Limited resources may cause lag or freezing. Close unused tabs before playing. "}
-              Actual frame rates may be lower. The game adjusts quality as you play.</p>
+              Actual frame rates may be lower.{title === "Hillbomb SF" ? " The cap preserves graphics settings." : " The game adjusts quality as you play."}</p>
             <p>Use a keyboard and mouse or a gamepad.</p>
           </>
         ) : (
-          <p><strong>Currently incompatible</strong> · GTA Times Square requires WebGL 2.
+          <p><strong>Currently incompatible</strong> · {title} requires WebGL 2.
             Try enabling hardware acceleration or using another browser or device.</p>
         )}
       </div>

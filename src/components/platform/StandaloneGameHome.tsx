@@ -9,11 +9,25 @@ import styles from "@/components/sites/gtgta/ConsoleHome.module.css";
 
 export function StandaloneGameHome({ game, onLaunch, onMedia }: {
   game: PlatformGame;
-  onLaunch: () => void;
+  onLaunch: (fps?: 30 | 60) => void;
   onMedia: () => void;
 }) {
   const [result, setResult] = useState<ReturnType<typeof checkTimesSquare> | null>(null);
   const options = useRef<HTMLDialogElement>(null);
+
+  function play() {
+    if (game.id !== "gta-times-square" && game.id !== "hillbomb-sf") return onLaunch();
+    const check = checkTimesSquare();
+    setResult(check);
+    if (game.id === "hillbomb-sf" && check.graphics) {
+      // Start the small boot requests during the dialog. Leave WebGL and
+      // the city assets to the iframe after the player confirms.
+      const entry = new URL(game.launchPath, window.location.href);
+      for (const file of ["index.html", "assets/texpack.json", "assets/manifest.json"]) {
+        void fetch(new URL(file, entry)).then(response => response.arrayBuffer()).catch(() => {});
+      }
+    }
+  }
 
   return (
     <section className={`${styles.console} ${styles.embeddedConsole}`} aria-label={game.title} data-game={game.id}>
@@ -24,11 +38,11 @@ export function StandaloneGameHome({ game, onLaunch, onMedia }: {
           edition={game.edition}
           description={game.description}
           logo={game.cover}
-          onPlay={game.id === "gta-times-square" ? () => setResult(checkTimesSquare()) : onLaunch}
+          onPlay={play}
           onOptions={() => options.current?.showModal()}
         />
       </div>
-      {result && <TimesSquareCompatibility result={result} onClose={() => setResult(null)} onLaunch={onLaunch} />}
+      {result && <TimesSquareCompatibility title={game.title} result={result} onClose={() => setResult(null)} onLaunch={() => onLaunch(result.graphics?.low ? 30 : 60)} />}
       <dialog ref={options} className={styles.dialog} aria-labelledby="standalone-game-options">
         <button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close options" onClick={() => options.current?.close()}>
           <X aria-hidden="true" />

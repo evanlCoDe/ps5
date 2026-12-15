@@ -29,7 +29,9 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
   const sessionRoot = useRef<HTMLDivElement>(null);
   const playStarted = useRef<number | null>(null);
   const playedMs = useRef(0);
-  const timesSquare = game.id === "gta-times-square";
+  const hillbomb = game.id === "hillbomb-sf";
+  const drivingSession = game.id === "gta-times-square" || hillbomb;
+  const channel = hillbomb ? "hillbomb-sf" : "times-square";
   const amongUs = game.id === "among-us";
   const [forceLow, setForceLow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
     const element = frame.current;
     if (element?.contentWindow) {
       try {
-        if (element.dataset.timesSquare) element.contentWindow.platformEmbeddedSession?.stop();
+        if (element.dataset.drivingSession) element.contentWindow.platformEmbeddedSession?.stop();
         element.contentWindow.postMessage({ channel: "platform-host", type: "stop" }, window.location.origin);
         element.contentWindow.stillwaterEmbed?.stop();
         element.contentDocument?.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => {
@@ -65,7 +67,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
   }
 
   function retryInPerformanceMode() {
-    if (timesSquare) setForceLow(true);
+    if (drivingSession) setForceLow(true);
     else onRetryPerformance();
     retry();
   }
@@ -81,7 +83,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
         setPhase("failed");
         return;
       }
-      if (timesSquare && event.data?.channel === "times-square") {
+      if (drivingSession && event.data?.channel === channel) {
         if (event.data.type === "busy") {
           setBusy(true);
           setPhase("failed");
@@ -129,10 +131,10 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
 
     window.addEventListener("message", receiveMessage);
     return () => window.removeEventListener("message", receiveMessage);
-  }, [amongUs, timesSquare]);
+  }, [amongUs, drivingSession, channel]);
 
   function checkFrame(element: HTMLIFrameElement) {
-    if (timesSquare && !element.contentWindow?.platformEmbeddedSession) {
+    if (drivingSession && !element.contentWindow?.platformEmbeddedSession) {
       setPhase("failed");
       return;
     }
@@ -209,7 +211,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
             <p className={styles.eyebrow}>GAME STARTUP</p>
             <h2 id="game-error-title">UNABLE TO START GAME</h2>
             {busy ? (
-              <p>GTA Times Square is already open. Close the other session to play here.</p>
+              <p>{game.title} is already open. Close the other session to play here.</p>
             ) : (
               <>
                 <p>
@@ -233,11 +235,12 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
           </section>
         </div>
       )}
-      {(!(amongUs || timesSquare) || phase !== "failed") && <iframe
+      {(!(amongUs || drivingSession) || phase !== "failed") && <iframe
         key={attempt}
         ref={frame}
-        data-times-square={timesSquare || undefined}
-        src={timesSquare && forceLow ? game.launchPath + "?q=low" :
+        data-driving-session={drivingSession || undefined}
+        src={hillbomb && forceLow ? game.launchPath.replace(/fps=60/, "fps=30") :
+          drivingSession && forceLow ? game.launchPath + "?q=low" :
           phase === "failed" && errorPath ? errorPath : game.launchPath}
         title={game.title + " gameplay"}
         allow="autoplay; fullscreen"

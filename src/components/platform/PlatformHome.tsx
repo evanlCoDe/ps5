@@ -271,7 +271,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
     updateHistory({ ...history, favorites });
   }
 
-  function launch(game: PlatformGame) {
+  function launch(game: PlatformGame, fps?: 30 | 60) {
     if (session) return;
     const mode = detectDevicePerformance(preferences.performance).mode;
     setPerformanceMode(mode);
@@ -282,7 +282,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
     }
     playSound("confirm");
     updateHistory({ ...history, lastGame: game.id });
-    setSession(game);
+    setSession(game.id === "hillbomb-sf" ? { ...game, launchPath: game.launchPath + "?fps=" + (fps ?? 60) } : game);
   }
 
   function selectTile(id: PlatformSelection) {
@@ -320,7 +320,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
     <>
       <main
         inert={Boolean(session)}
-        data-times-square-session={session?.id === "gta-times-square" || undefined}
+        data-times-square-session={session?.id === "gta-times-square" || session?.id === "hillbomb-sf" || undefined}
         data-among-us-session={session?.id === "among-us" || undefined}
         className={styles.platform}
         data-visible={visible || undefined}
@@ -484,7 +484,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
               activeGame.standalone ? (
                 <StandaloneGameHome
                   game={activeGame}
-                  onLaunch={() => launch(activeGame)}
+                  onLaunch={(fps) => launch(activeGame, fps)}
                   onMedia={() => {
                     setMediaGameId(activeGame.id);
                     setTab("media");

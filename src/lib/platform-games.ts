@@ -27,7 +27,7 @@ export type PlatformGame = {
   input: string;
 };
 
-export type PlatformGameId = "gta-times-square" | "gta6-free-trial" | "among-us" | "minecraft" | "escape-room" | "mountain-drift" | "metro-rush" | "smash-hit" | "fall-guys" | "crossy-road";
+export type PlatformGameId = "hillbomb-sf" | "gta-times-square" | "gta6-free-trial" | "among-us" | "minecraft" | "escape-room" | "mountain-drift" | "metro-rush" | "smash-hit" | "fall-guys" | "crossy-road";
 
 export const platformGames: readonly PlatformGame[] = [
   {
@@ -71,6 +71,36 @@ export const platformGames: readonly PlatformGame[] = [
     keyboard: true,
     controller: true,
     input: "Keyboard and mouse recommended",
+  },
+  {
+    id: "hillbomb-sf",
+    title: "Hillbomb SF",
+    developer: "Aarymanv",
+    description: "Explore a 1:1 recreation of San Francisco in an open-world driving game. Cruise through iconic streets, tackle steep hills, and freely explore the city.",
+    cover: `${basePath}/assets/hillbomb-sf/logo.webp`,
+    background: `${basePath}/assets/hillbomb-sf/background.webp`,
+    genre: "Open-world driving",
+    launchPath: `${basePath}/hillbomb-sf/index.html`,
+    available: true,
+    standalone: true,
+    welcomePreview: true,
+    devices: ["Desktop"],
+    keyboard: true,
+    controller: true,
+    input: "Keyboard and mouse or gamepad · Developed by Aarymanv",
+    media: {
+      path: `${basePath}/assets/hillbomb-sf/`,
+      credit: "Aarymanv",
+      images: [
+        { file: "1.webp", description: "Driving through Chinatown in the rain" },
+        { file: "2.webp", description: "Bay Bridge at night" },
+        { file: "3.webp", description: "Blue sports car on a wet street" },
+        { file: "4.webp", description: "Chinatown lanterns in daylight" },
+        { file: "5.webp", description: "Driving downhill on Hyde Street" },
+        { file: "6.webp", description: "Golden Gate Bridge from Fort Point" },
+        { file: "7.webp", description: "Chandeliers above a hotel dining room" },
+      ],
+    },
   },
   {
     id: "among-us",

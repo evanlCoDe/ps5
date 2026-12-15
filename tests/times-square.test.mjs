@@ -36,7 +36,7 @@ test("Times Square launches on demand, pauses, recovers and exits", async (t) =>
   if (process.env.PREVIEW) await page.screenshot({path: process.env.PREVIEW});
   const cards = page.locator('article').filter({hasText: "View game"});
   await cards.first().waitFor();
-  assert.equal(await cards.count(), 10);
+  assert.equal(await cards.count(), 11);
   assert.equal(await cards.first().locator("h2").innerText(), "GTA Times Square");
   assert.equal(await cards.nth(1).locator("h2").innerText(), "GTA 6 Free Trial");
   for (const card of [cards.first(), cards.nth(1)]) {
