@@ -34,7 +34,7 @@
     </div>
     <div id="loading">
       <div class="load-film">
-        <video playsinline loop disablepictureinpicture disableremoteplayback inert aria-hidden="true"></video>
+        <video preload="auto" playsinline loop disablepictureinpicture disableremoteplayback inert aria-hidden="true"></video>
         <div class="load-bar" role="progressbar" aria-label="Loading Forza Horizon 6" aria-valuenow="0"><div class="load-fill"></div></div>
         <span class="load-task" role="status">Loading island terrain…</span>
       </div>
@@ -47,6 +47,13 @@
         if (error.name !== 'NotAllowedError' || !film.hasAttribute('src')) return;
         // Browsers can forbid audible autoplay even after the host's click.
         film.muted = true;
+        const enableSound = () => {
+          if (film.isConnected) film.muted = false;
+          document.removeEventListener('pointerdown', enableSound);
+          document.removeEventListener('keydown', enableSound);
+        };
+        document.addEventListener('pointerdown', enableSound);
+        document.addEventListener('keydown', enableSound);
         film.play().catch(() => {});
       });
     </script>

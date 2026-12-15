@@ -27,7 +27,7 @@ index 6a21ccd..582c0fe 100644
      <meta name="twitter:description" content="Play right here in the post. Everyone who opens it drives in the same world." />
      <meta name="twitter:image" content="/card.jpg?v=1" />
      <meta name="twitter:image:alt" content="A red Ferrari 458 at the festival site, with a Ferris wheel and the city skyline behind it." />
-@@ -31,18 +31,23 @@
+@@ -31,18 +31,30 @@
        <div id="ui"></div>
      </div>
      <div id="loading">
@@ -41,7 +41,7 @@ index 6a21ccd..582c0fe 100644
 -        <div class="load-bar"><div class="load-fill"></div></div>
 -        <div class="load-msg">Loading the festival…</div>
 +      <div class="load-film">
-+        <video playsinline loop disablepictureinpicture disableremoteplayback inert aria-hidden="true"></video>
++        <video preload="auto" playsinline loop disablepictureinpicture disableremoteplayback inert aria-hidden="true"></video>
 +        <div class="load-bar" role="progressbar" aria-label="Loading Forza Horizon 6" aria-valuenow="0"><div class="load-fill"></div></div>
 +        <span class="load-task" role="status">Loading island terrain…</span>
        </div>
@@ -55,6 +55,13 @@ index 6a21ccd..582c0fe 100644
 +        if (error.name !== 'NotAllowedError' || !film.hasAttribute('src')) return;
 +        // Browsers can forbid audible autoplay even after the host's click.
 +        film.muted = true;
++        const enableSound = () => {
++          if (film.isConnected) film.muted = false;
++          document.removeEventListener('pointerdown', enableSound);
++          document.removeEventListener('keydown', enableSound);
++        };
++        document.addEventListener('pointerdown', enableSound);
++        document.addEventListener('keydown', enableSound);
 +        film.play().catch(() => {});
 +      });
 +    </script>
@@ -210,7 +217,7 @@ diff --git a/src/main.js b/src/main.js
 index 81a889a..3cbda36 100644
 --- a/src/main.js
 +++ b/src/main.js
-@@ -13,44 +13,120 @@ import '@fontsource/barlow-condensed/latin-800-italic.css';
+@@ -13,44 +13,99 @@ import '@fontsource/barlow-condensed/latin-800-italic.css';
  import { Game } from './game/game.js';
  import { EMBED, installEmbed } from './ui/embed.js';
  
@@ -240,36 +247,15 @@ index 81a889a..3cbda36 100644
 -  } catch {
 -    return false;
 -  }
-+// Pace real initialization steps against one launch budget. A slow asset
-+// holds its own stage, and subsequent stages share the remaining time.
 +function createLoadingStages(signal) {
 +  const label = loading.querySelector('.load-task');
-+  const deadline = performance.now() + 45000 + Math.random() * 45000;
-+  let previous = 0;
-+  let pending;
 +  return async (end, task) => {
-+    await pending;
 +    signal.throwIfAborted();
 +    if (!task) return;
 +    label.textContent = task + '…';
-+    const start = performance.now();
-+    const duration = Math.max(0, deadline - start) * (end - previous) / (100 - previous);
-+    pending = new Promise(resolve => {
-+      function update() {
-+        if (signal.aborted) return resolve();
-+        const fraction = duration ? Math.min(1, (performance.now() - start) / duration) : 1;
-+        const value = previous + (end - previous) * fraction;
-+        fill.style.width = value + '%';
-+        bar.setAttribute('aria-valuenow', String(Math.floor(value)));
-+        bar.setAttribute('aria-valuetext', task + ' · ' + Math.floor(value) + '%');
-+        if (fraction < 1) requestAnimationFrame(update);
-+        else {
-+          previous = end;
-+          resolve();
-+        }
-+      }
-+      update();
-+    });
++    fill.style.width = end + '%';
++    bar.setAttribute('aria-valuenow', String(end));
++    bar.setAttribute('aria-valuetext', task + ' · ' + end + '%');
 +    // Paint the new label before starting synchronous world construction.
 +    await new Promise(resolve => requestAnimationFrame(resolve));
 +    signal.throwIfAborted();
@@ -296,7 +282,10 @@ index 81a889a..3cbda36 100644
 +  // Carry fractional refresh periods forward, but never catch up missed frames.
 +  next = next && now - next < interval ? next + interval : now + interval;
 +  game.loop();
-+  if (loading.isConnected) endLoading();
++  if (loading.isConnected) {
++    endLoading();
++    notify('ready');
++  }
 +}
 +
 +function visibility() {
@@ -355,13 +344,10 @@ index 81a889a..3cbda36 100644
 +    document.addEventListener('visibilitychange', visibility);
 +    visibility();
      fill.style.width = '100%';
-+    // Silence the clip immediately. Keep the last image until the first draw.
-+    video.pause();
-+    notify('ready');
      if (EMBED) installEmbed(game);
      if (import.meta.env.DEV && new URLSearchParams(location.search).has('capture')) {
        const { installCapture } = await import('./dev/capture.js');
-@@ -64,12 +140,23 @@ async function boot() {
+@@ -64,12 +119,23 @@ async function boot() {
        const { inspectTraffic } = await import('./dev/traffic-inspector.js');
        inspectTraffic(game);
      }

@@ -9,8 +9,8 @@ export function start(canvas) {
   const layer = document.createElement("canvas");
   const stats = { real: 0, generated: 0, queueMs: 0, status: "loading" };
   let device, context, rt, previous, current, middle, pending;
-  let stopped = false, ready = false, busy = false, misses = 0;
-  let last = 0, baseline = 0, elapsed = 0, count = 0;
+  let stopped = false, ready = false, busy = false;
+  let begin, last = 0, baseline = 0, elapsed = 0, count = 0;
 
   function stop(reason = "exit") {
     if (stopped) return;
@@ -27,6 +27,12 @@ export function start(canvas) {
   async function init() {
     const adapter = await navigator.gpu.requestAdapter();
     if (stopped || !adapter?.features.has("shader-f16")) return stop("unsupported");
+    // Measure native pacing before allocating textures or compiling the network.
+    stats.status = "measuring";
+    begin = () => loadModel(adapter).catch(() => stop("initialization failed"));
+  }
+  async function loadModel(adapter) {
+    stats.status = "loading";
     const gpu = await adapter.requestDevice({ requiredFeatures: ["shader-f16"] });
     if (stopped) return gpu.destroy();
     device = gpu;
@@ -68,12 +74,12 @@ export function start(canvas) {
   // the next tick while the simulation continues without a scene draw.
   function capture() {
     stats.real++;
-    if (!rt || !baseline) return;
+    if (!rt || stopped) return;
     if (busy) return stop("GPU backlog");
     try {
+      const start = performance.now();
       device.queue.copyExternalImageToTexture({ source: canvas }, { texture: current }, [width,height]);
       if (ready) {
-        const start = performance.now();
         rt.prepPair(previous, current);
         rt.runT(.5, middle);
         show(middle);
@@ -82,8 +88,7 @@ export function start(canvas) {
         device.queue.onSubmittedWorkDone().then(() => {
           stats.queueMs = performance.now() - start;
           busy = false;
-          misses = stats.queueMs > 1000 / 30 ? misses + 1 : Math.max(0, misses - 1);
-          if (misses >= 3) stop("GPU budget");
+          if (stats.queueMs > 1000 / 30) stop("GPU budget");
         }).catch(() => stop("submission failed"));
         stats.generated++;
         stats.status = "active";
@@ -97,21 +102,38 @@ export function start(canvas) {
     layer.remove();
     pending = null;
     ready = false;
-    last = 0;
+    last = elapsed = count = 0;
   }
 
   function present() {
     if (stopped) return false;
     const now = performance.now();
     if (canvas.width !== width || canvas.height !== height) return stop("resize");
-    if (last && now - last < 250) {
+    if (pending && busy) {
+      stop("GPU backlog");
+      return false;
+    }
+    if (last && now - last < 250 && (begin || ready)) {
       elapsed += now - last;
-      if (++count === 30) {
-        if (!baseline) baseline = elapsed / count;
-        else if (ready && elapsed / count > baseline * 1.08) return stop("slower");
+      if (++count === (begin ? 24 : 12)) {
+        const average = elapsed / count;
+        if (begin) {
+          // Interpolation adds latency at native 30 Hz. Below 15 Hz even
+          // doubling throughput cannot meet the presentation budget.
+          if (average <= 35 || average >= 1000 / 15) {
+            stop("native pacing");
+            return false;
+          }
+          baseline = average;
+          begin();
+          begin = null;
+        } else if (average >= baseline) {
+          stop("slower");
+          return false;
+        }
         elapsed = count = 0;
       }
-    } else if (last) {
+    } else if (last && now - last >= 250) {
       pause();
     }
     last = now;
