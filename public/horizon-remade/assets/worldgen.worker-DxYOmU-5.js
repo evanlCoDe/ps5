@@ -1,0 +1,1 @@
+var e=new URL(`worldgen.worker-Dfth064e.js`,import.meta.url).href;export{e as default};

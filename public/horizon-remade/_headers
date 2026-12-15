@@ -1,0 +1,13 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/models/*
+  Cache-Control: public, max-age=604800
+
+/environment/*
+  Cache-Control: public, max-age=604800
+
+# The game's files may be loaded from a sandboxed frame without same-origin rights (origin
+# "null"), which fetches scripts, styles and models with CORS.
+/*
+  Access-Control-Allow-Origin: *

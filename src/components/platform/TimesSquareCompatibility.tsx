@@ -65,7 +65,7 @@ export function TimesSquareCompatibility({ result, onClose, onLaunch, title }: {
               {graphics.gpu || "GPU name unavailable"} · {graphics.textureSize} px max texture size</p>
             <p>Recommended mode · <strong>{graphics.low ? "Performance (30 FPS cap)" : "Standard (60 FPS cap)"}</strong></p>
             <p>{graphics.low && "Limited resources may cause lag or freezing. Close unused tabs before playing. "}
-              Actual frame rates may be lower.{title === "Hillbomb SF" ? " The cap preserves graphics settings." : " The game adjusts quality as you play."}</p>
+              Actual frame rates may be lower.{title === "Hillbomb SF" || title === "Forza Horizon 6" ? " The cap preserves graphics settings." : " The game adjusts quality as you play."}</p>
             <p>Use a keyboard and mouse or a gamepad.</p>
           </>
         ) : (

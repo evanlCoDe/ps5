@@ -29,9 +29,9 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
   const sessionRoot = useRef<HTMLDivElement>(null);
   const playStarted = useRef<number | null>(null);
   const playedMs = useRef(0);
-  const hillbomb = game.id === "hillbomb-sf";
-  const drivingSession = game.id === "gta-times-square" || hillbomb;
-  const channel = hillbomb ? "hillbomb-sf" : "times-square";
+  const cappedSession = game.id === "hillbomb-sf" || game.id === "horizon-remade";
+  const drivingSession = game.id === "gta-times-square" || cappedSession;
+  const channel = cappedSession ? game.id : "times-square";
   const amongUs = game.id === "among-us";
   const [forceLow, setForceLow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -239,7 +239,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
         key={attempt}
         ref={frame}
         data-driving-session={drivingSession || undefined}
-        src={hillbomb && forceLow ? game.launchPath.replace(/fps=60/, "fps=30") :
+        src={cappedSession && forceLow ? game.launchPath.replace(/fps=60/, "fps=30") :
           drivingSession && forceLow ? game.launchPath + "?q=low" :
           phase === "failed" && errorPath ? errorPath : game.launchPath}
         title={game.title + " gameplay"}

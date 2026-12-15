@@ -27,7 +27,7 @@ export type PlatformGame = {
   input: string;
 };
 
-export type PlatformGameId = "hillbomb-sf" | "gta-times-square" | "gta6-free-trial" | "among-us" | "minecraft" | "escape-room" | "mountain-drift" | "metro-rush" | "smash-hit" | "fall-guys" | "crossy-road";
+export type PlatformGameId = "horizon-remade" | "hillbomb-sf" | "gta-times-square" | "gta6-free-trial" | "among-us" | "minecraft" | "escape-room" | "mountain-drift" | "metro-rush" | "smash-hit" | "fall-guys" | "crossy-road";
 
 export const platformGames: readonly PlatformGame[] = [
   {
@@ -99,6 +99,35 @@ export const platformGames: readonly PlatformGame[] = [
         { file: "5.webp", description: "Driving downhill on Hyde Street" },
         { file: "6.webp", description: "Golden Gate Bridge from Fort Point" },
         { file: "7.webp", description: "Chandeliers above a hotel dining room" },
+      ],
+    },
+  },
+  {
+    id: "horizon-remade",
+    title: "Forza Horizon 6",
+    developer: "Forza Horizon 6 contributors",
+    description: "Explore a massive open world, race high-performance cars, drift through city streets, and cruise across mountains, deserts, and scenic coastlines with dynamic weather and realistic driving physics.",
+    cover: `${basePath}/assets/horizon-remade/logo.webp`,
+    background: `${basePath}/assets/horizon-remade/background.webp`,
+    genre: "Open-world racing",
+    launchPath: `${basePath}/horizon-remade/index.html`,
+    available: true,
+    standalone: true,
+    welcomePreview: true,
+    devices: ["Desktop"],
+    keyboard: true,
+    controller: true,
+    input: "Keyboard and mouse or gamepad · Single-player",
+    media: {
+      path: `${basePath}/assets/horizon-remade/`,
+      images: [
+        { file: "1.webp", description: "Racing toward a hillside checkpoint" },
+        { file: "2.webp", description: "Yellow Porsche rounding a mountain bend" },
+        { file: "3.webp", description: "Driving under cherry blossoms" },
+        { file: "4.webp", description: "Two cars racing through the city" },
+        { file: "5.webp", description: "Red sports car on a neon-lit street" },
+        { file: "6.webp", description: "Two Ferraris in the mountains at sunset" },
+        { file: "7.webp", description: "Night race through downtown" },
       ],
     },
   },

@@ -282,7 +282,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
     }
     playSound("confirm");
     updateHistory({ ...history, lastGame: game.id });
-    setSession(game.id === "hillbomb-sf" ? { ...game, launchPath: game.launchPath + "?fps=" + (fps ?? 60) } : game);
+    setSession(game.id === "hillbomb-sf" || game.id === "horizon-remade" ? { ...game, launchPath: game.launchPath + "?fps=" + (fps ?? 60) } : game);
   }
 
   function selectTile(id: PlatformSelection) {
@@ -320,7 +320,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
     <>
       <main
         inert={Boolean(session)}
-        data-times-square-session={session?.id === "gta-times-square" || session?.id === "hillbomb-sf" || undefined}
+        data-times-square-session={session?.id === "gta-times-square" || session?.id === "hillbomb-sf" || session?.id === "horizon-remade" || undefined}
         data-among-us-session={session?.id === "among-us" || undefined}
         className={styles.platform}
         data-visible={visible || undefined}

@@ -16,8 +16,11 @@ export function StandaloneGameHome({ game, onLaunch, onMedia }: {
   const options = useRef<HTMLDialogElement>(null);
 
   function play() {
-    if (game.id !== "gta-times-square" && game.id !== "hillbomb-sf") return onLaunch();
+    if (game.id !== "gta-times-square" && game.id !== "hillbomb-sf" && game.id !== "horizon-remade") return onLaunch();
     const check = checkTimesSquare();
+    if (game.id === "horizon-remade" && check.device === "ChromeOS" && check.graphics) {
+      check.graphics.low = true;
+    }
     setResult(check);
     if (game.id === "hillbomb-sf" && check.graphics) {
       // Start the small boot requests during the dialog. Leave WebGL and
