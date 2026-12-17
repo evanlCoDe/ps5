@@ -4,7 +4,6 @@ import {
   ArrowUpRight, Check, CircleHelp,
   Maximize, Play, UserRound, X,
 } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent } from "react";
 import { AccountDialog, AccountNotice, type AccountDialogView } from "./AccountDialog";
 import { useAccount } from "./AccountProvider";
@@ -308,22 +307,6 @@ export function ConsoleHome({
               onPlay={openCompatibility}
               onOptions={() => openPanel("options", "Game options")}
             />
-
-            <aside className={styles.gameInfo} aria-label="Game rating and details">
-              <a className={styles.rating} href="https://www.esrb.org/" target="_blank" rel="noopener noreferrer"
-                aria-label="ESRB Mature 17+ rating details (opens in a new tab)" data-console-action>
-                <Image src={basePath + "/assets/esrb-mature.png"} alt="ESRB Mature 17+" width={108} height={162} unoptimized />
-                <div>
-                  <p>Blood and Gore, Intense Violence, Mature Humor, Nudity, Strong Language, Strong Sexual Content, Use of Drugs and Alcohol</p>
-                  <p>In-Game Purchases</p>
-                </div>
-              </a>
-              <dl>
-                <div><dt>Platform</dt><dd>Web browser</dd></div>
-                <div><dt>Format</dt><dd>Free trial</dd></div>
-                <div><dt>Affiliation</dt><dd>Unofficial</dd></div>
-              </dl>
-            </aside>
 
             <button type="button" className={styles.offer} data-console-action onClick={() => openPanel("preorder", "Pre-order Preview")}>
               <span className={styles.offerHeader}>Pre-order Preview <ArrowUpRight size={15} aria-hidden="true" /></span>

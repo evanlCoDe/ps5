@@ -47,7 +47,8 @@ export function WelcomeDashboard({
   favoriteCount: number;
 }) {
   const { connected, supported } = useControllerStatus();
-  const game = platformGames.find((entry) => entry.featured);
+  const game = platformGames.find((entry) => entry.id === "strada");
+  const useCoverAsFeatureArtwork = game?.id === "strada" || game?.id === "gta6-free-trial";
 
   return (
     <>
@@ -86,7 +87,7 @@ export function WelcomeDashboard({
           <div className={styles.featureArtwork}>
             <Image
               className={styles.featureImage}
-              src={game.background}
+              src={useCoverAsFeatureArtwork ? game.cover : game.background}
               alt=""
               fill
               sizes="(max-width: 760px) 100vw, 48vw"
@@ -94,12 +95,17 @@ export function WelcomeDashboard({
               unoptimized
             />
             <div className={styles.featureShade} />
-            <Image className={styles.timesSquareMark} src={game.cover} alt="" width={1536} height={1024} unoptimized />
+            {!useCoverAsFeatureArtwork && (
+              <Image className={styles.featureLogo} src={game.cover} alt="" width={1536} height={1024} unoptimized />
+            )}
           </div>
           <HotBadge />
           <div className={styles.featureContent}>
             <span className={styles.featureTag}>FEATURED GAME</span>
             <h2>{game.title}</h2>
+            {game.id === "gta6-free-trial" && (
+              <p className={styles.featureLicenses}>Free Trial Version, Rockstar®</p>
+            )}
             <button className={styles.featureButton} type="button" onClick={() => onSelectGame(game.id)}>
               View game <ArrowRight size={15} aria-hidden="true" />
             </button>
@@ -155,29 +161,14 @@ export function WelcomeDashboard({
         {platformGames.filter((entry) => (entry.featured && entry !== game) || entry.welcomePreview).map((entry) => (
           <article className={`${styles.card} ${styles.featureCard}`} key={entry.id} style={{ gridArea: "auto" }}>
             <div className={styles.featureArtwork}>
-              <Image className={styles.featureImage} src={entry.featured ? entry.cover : entry.background} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" unoptimized />
+              <Image className={styles.featureImage} src={entry.id === "gta6-free-trial" ? entry.cover : entry.background} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" unoptimized />
               <div className={styles.featureShade} />
             </div>
             {entry.featured && <HotBadge />}
-            {entry.id === "among-us" && (
-              <span
-                className={`${styles.multiplayerBadge} ${styles.multiplayerCardBadge}`}
-                data-multiplayer-indicator
-                aria-hidden="true"
-              >
-                <Image
-                  src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/assets/among-us-multiplayer-icon.png`}
-                  alt=""
-                  fill
-                  sizes="48px"
-                  unoptimized
-                />
-              </span>
-            )}
             <div className={styles.featureContent}>
               <h2>{entry.title}</h2>
               {entry.id === "gta6-free-trial" && (
-                <p className={styles.featureLicenses}>Unofficial game<br />Browser edition</p>
+                <p className={styles.featureLicenses}>Free Trial Version, Rockstar®</p>
               )}
               <button className={styles.featureButton} type="button" onClick={() => onSelectGame(entry.id)}>
                 View game <ArrowRight size={15} aria-hidden="true" />

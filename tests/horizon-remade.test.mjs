@@ -42,7 +42,7 @@ test(`Forza Horizon 6 launches on demand, drives, pauses and exits at the ${cap}
   assert.equal(await page.locator('iframe[title$=" gameplay"]').count(), 0);
   assert.deepEqual(requests, []);
   assert.deepEqual(await page.locator("[data-tile]").evaluateAll(nodes => nodes.slice(0,6).map(n => n.dataset.tile)),
-    ["welcome","gta-times-square","gta6-free-trial","hillbomb-sf","horizon-remade","among-us"]);
+    ["welcome","strada","gta-times-square","gta6-free-trial","hillbomb-sf","horizon-remade"]);
   await page.getByText("Open library", {exact:true}).click();
   await page.getByLabel("Search library").fill("Forza Horizon 6");
   const card = page.locator("article").filter({hasText:"Forza Horizon 6"});

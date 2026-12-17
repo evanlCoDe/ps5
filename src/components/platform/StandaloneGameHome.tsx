@@ -16,7 +16,7 @@ export function StandaloneGameHome({ game, onLaunch, onMedia }: {
   const options = useRef<HTMLDialogElement>(null);
 
   function play() {
-    if (game.id !== "gta-times-square" && game.id !== "hillbomb-sf" && game.id !== "horizon-remade") return onLaunch();
+    if (game.id !== "strada" && game.id !== "gta-times-square" && game.id !== "hillbomb-sf" && game.id !== "horizon-remade") return onLaunch();
     const check = checkTimesSquare();
     if (game.id === "horizon-remade" && check.device === "ChromeOS" && check.graphics) {
       check.graphics.low = true;
@@ -40,7 +40,7 @@ export function StandaloneGameHome({ game, onLaunch, onMedia }: {
           status="Pre-Installed (Ready to Play)"
           edition={game.edition}
           description={game.description}
-          logo={game.cover}
+          logo={game.tabImage ?? game.cover}
           onPlay={play}
           onOptions={() => options.current?.showModal()}
         />

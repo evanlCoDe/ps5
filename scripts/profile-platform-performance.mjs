@@ -10,9 +10,6 @@ const modes = (process.env.PERF_MODES ?? "quality,performance").split(",");
 const selectedGames = new Set((process.env.PERF_GAMES ?? "").split(",").filter(Boolean));
 const games = [
   { id: "gta6-free-trial", title: "GTA 6 Free Trial" },
-  { id: "mountain-drift", title: "Mountain Drift" },
-  { id: "metro-rush", title: "Metro Rush" },
-  { id: "minecraft", title: "Minecraft" },
 ].filter((game) => selectedGames.size === 0 || selectedGames.has(game.id));
 const outputPath = process.env.PERF_OUTPUT ?? "/tmp/platform-performance-results.json";
 const results = [];
@@ -58,20 +55,13 @@ function percentile(values, ratio) {
   return values[Math.min(values.length - 1, Math.floor(values.length * ratio))];
 }
 
-async function findGameFrame(page, gameId) {
-  const urls = {
-    "gta6-free-trial": /\/game\/embedded\.html/,
-    "mountain-drift": /\/mountain-drift\/game\.html/,
-    minecraft: /\/minecraft\/game\.html/,
-  };
+async function findGameFrame(page) {
   for (let attempt = 0; attempt < 120; attempt++) {
-    const frame = page.frames().find((candidate) => gameId === "metro-rush"
-      ? candidate.url() === "about:srcdoc"
-      : urls[gameId].test(candidate.url()));
+    const frame = page.frames().find((candidate) => /\/game\/embedded\.html/.test(candidate.url()));
     if (frame) return frame;
     await page.waitForTimeout(500);
   }
-  throw new Error(`Could not find the active ${gameId} game frame.`);
+  throw new Error("Could not find the active GTA 6 game frame.");
 }
 
 async function enterGame(page, game) {
@@ -82,22 +72,9 @@ async function enterGame(page, game) {
 
   if (game.id === "gta6-free-trial") {
     await sessionFrame.getByRole("button", { name: "Home", exact: true }).waitFor({ timeout: 60_000 });
-  } else if (game.id === "mountain-drift") {
-    const enter = sessionFrame.getByRole("link", { name: /Enter.*to play/ });
-    await enter.waitFor({ timeout: 30_000 });
-    await enter.click();
-    await sessionFrame.getByRole("button", { name: "START DRIVING" }).click({ timeout: 30_000 });
-  } else if (game.id === "metro-rush") {
-    const ready = sessionFrame.locator("#ready");
-    await ready.waitFor({ state: "visible", timeout: 60_000 });
-    await ready.click();
-  } else {
-    const target = await findGameFrame(page, game.id);
-    await target.getByRole("button", { name: "ENTER WORLD" }).waitFor({ timeout: 30_000 });
-    await target.getByRole("button", { name: "ENTER WORLD" }).click();
   }
 
-  const target = await findGameFrame(page, game.id);
+  const target = await findGameFrame(page);
   if (game.id === "gta6-free-trial") {
     await target.locator("#loading").waitFor({ state: "hidden", timeout: 120_000 });
     const skipIntro = target.locator("#skip-intro");

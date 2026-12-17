@@ -9,10 +9,14 @@ test(`Hillbomb SF launches on demand, drives, pauses and exits at the ${cap} FPS
   t.after(() => browser.close());
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const page = await context.newPage();
+  const url = process.env.PLATFORM_TEST_URL || "http://127.0.0.1:4180/";
+  const localOrigin = new URL(url).origin;
   const requests = [], errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("request", r => {
-    if (new URL(r.url()).pathname.includes("/hillbomb-sf/") && !r.url().includes("/assets/hillbomb-sf/")) requests.push(r.url());
+    const requestUrl = new URL(r.url());
+    if (requestUrl.origin === localOrigin && requestUrl.pathname.includes("/hillbomb-sf/") &&
+        !requestUrl.pathname.includes("/assets/hillbomb-sf/")) requests.push(r.url());
   });
   page.on("requestfailed", r => {
     if (r.url().includes("raw.githubusercontent.com/Aarymanv/hillbomb-sf/")) errors.push(r.url());
@@ -24,7 +28,7 @@ test(`Hillbomb SF launches on demand, drives, pauses and exits at the ${cap} FPS
     sessionStorage.setItem("ps5-online-queue-seconds-ps5", "15");
     Object.defineProperty(navigator, "deviceMemory", {value: memory});
   }, cap === 30 ? 4 : 8);
-  await page.goto(process.env.PLATFORM_TEST_URL || "http://127.0.0.1:4180/");
+  await page.goto(url);
   // Advance the unrelated startup videos and console connection in this test only.
   await page.locator("video").first().dispatchEvent("ended");
   await page.getByRole("button", {name:/Continue/}).first().click();

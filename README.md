@@ -10,6 +10,15 @@ Take-Two Interactive, or their licensors. This experience is unaffiliated.
 
 The project publishes at [evanlcode.github.io/ps5](https://evanlcode.github.io/ps5/). A push to `main` builds and deploys the static site.
 
+The Pages build keeps STRADA's app code and generated pack files on the site
+and loads its unchanged source models, surfaces, plates, and audio from the
+pinned upstream GitHub revision.
+MP4 files larger than 20 MiB are served from the pinned source-repository
+revision instead of the Pages artifact. These assets require network access to
+`raw.githubusercontent.com`; their original quality is unchanged. The build
+checks the exported size against a 900 MiB budget to preserve room below
+GitHub Pages' 1 GiB limit.
+
 ## Run it
 
 ```bash
@@ -28,9 +37,10 @@ npm start          # http://localhost:3000
 ```
 
 To preview the GitHub Pages build under its production subpath, run
-`GITHUB_PAGES=true NEXT_PUBLIC_BASE_PATH=/ps5 npm run build -- --webpack`
-and serve `out/` mounted at `/ps5/`. The Pages workflow gets the current
-subpath from GitHub, so deployment asset paths follow the repository name.
+`GITHUB_PAGES=true NEXT_PUBLIC_BASE_PATH=/ps5 npm run build -- --webpack`,
+then `NEXT_PUBLIC_BASE_PATH=/ps5 npm run pages:externalize`, and serve `out/`
+mounted at `/ps5/`. The Pages workflow gets the current subpath from GitHub,
+so deployment asset paths follow the repository name.
 GitHub Pages does not rebuild when a repository is renamed; run the
 `Publish GitHub Pages` workflow with **Run workflow** after a future rename.
 

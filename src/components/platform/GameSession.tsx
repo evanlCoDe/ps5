@@ -12,11 +12,10 @@ declare global {
     platformEmbeddedSession?: {
       stop: () => void;
     };
-    stopAmongUs?: () => void;
   }
 }
 
-type LaunchPhase = "loading" | "loader-ready" | "starting-game" | "playing" | "failed";
+type LaunchPhase = "loading" | "playing" | "failed";
 
 export function GameSession({ game, reducedMotion, performanceMode, onRetryPerformance, onReturn }: {
   game: PlatformGame;
@@ -32,13 +31,11 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
   const cappedSession = game.id === "hillbomb-sf" || game.id === "horizon-remade";
   const drivingSession = game.id === "gta-times-square" || cappedSession;
   const channel = cappedSession ? game.id : "times-square";
-  const amongUs = game.id === "among-us";
   const [forceLow, setForceLow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [phase, setPhase] = useState<LaunchPhase>("loading");
   const [attempt, setAttempt] = useState(0);
-  const errorPath = game.launchErrorPath;
   const finishReturn = useEffectEvent(onReturn);
 
   function stopFrame() {
@@ -97,63 +94,16 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
         }
         return;
       }
-      if (amongUs && event.data?.channel === "among-us") {
-        if (event.data.type === "failed") {
-          if (playStarted.current !== null) playedMs.current += performance.now() - playStarted.current;
-          playStarted.current = null;
-          setPhase("failed");
-        }
-        if (event.data.type === "loader-ready") setPhase("loader-ready");
-        if (event.data.type === "game-ready") {
-          playStarted.current ??= performance.now();
-          setPhase("playing");
-        }
-        return;
-      }
-      switch (event.data) {
-        case "mountain-drift:loader-ready":
-          setPhase((current) => current === "loading" ? "loader-ready" : current);
-          break;
-        case "mountain-drift:starting-game":
-          setPhase((current) => current === "failed" ? current : "starting-game");
-          break;
-        case "mountain-drift:game-ready":
-          setPhase((current) => current === "failed" ? current : "playing");
-          break;
-        case "mountain-drift:failed":
-          setPhase("failed");
-          break;
-        case "mountain-drift:retry":
-          retry();
-          break;
-      }
     }
 
     window.addEventListener("message", receiveMessage);
     return () => window.removeEventListener("message", receiveMessage);
-  }, [amongUs, drivingSession, channel]);
+  }, [drivingSession, channel]);
 
   function checkFrame(element: HTMLIFrameElement) {
     if (drivingSession && !element.contentWindow?.platformEmbeddedSession) {
       setPhase("failed");
       return;
-    }
-    if (
-      amongUs &&
-      typeof element.contentWindow?.platformEmbeddedSession?.stop !== "function" &&
-      typeof element.contentWindow?.stopAmongUs !== "function"
-    ) {
-      setPhase("failed");
-      return;
-    }
-    if (errorPath && phase !== "failed") {
-      try {
-        if (!element.contentDocument?.querySelector("#bar, #view")) {
-          setPhase("failed");
-        }
-      } catch {
-        // Cross-origin frames are handled through explicit postMessage signals.
-      }
     }
     try {
       element.contentWindow?.postMessage(
@@ -192,7 +142,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
           }}>
             <House size={16} aria-hidden="true" /> Home
           </button>
-          {amongUs && (
+          {game.id === "strada" && (
             <button className={styles.featureButton} type="button" onClick={() => {
               const root = sessionRoot.current;
               const toggle = document.fullscreenElement === root
@@ -234,13 +184,13 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
           </section>
         </div>
       )}
-      {(!(amongUs || drivingSession) || phase !== "failed") && <iframe
+      {(!drivingSession || phase !== "failed") && <iframe
         key={attempt}
         ref={frame}
         data-driving-session={drivingSession || undefined}
         src={cappedSession && forceLow ? game.launchPath.replace(/fps=60/, "fps=30") :
           drivingSession && forceLow ? game.launchPath + "?q=low" :
-          phase === "failed" && errorPath ? errorPath : game.launchPath}
+          game.launchPath}
         title={game.title + " gameplay"}
         allow="autoplay; fullscreen"
         onLoad={(event) => checkFrame(event.currentTarget)}

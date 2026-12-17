@@ -4,7 +4,6 @@ import Image from "next/image";
 import {
   ArrowRight,
   CircleUserRound,
-  Heart,
   House,
   Search,
   Settings,
@@ -51,7 +50,7 @@ const tiles: readonly PlatformTile[] = [
   ...platformGames.map((game) => ({
     id: game.id,
     title: game.title,
-    image: game.cover,
+    image: game.tabImage ?? game.cover,
   })),
   { id: "library", title: "Game Library" },
 ];
@@ -282,7 +281,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
     }
     playSound("confirm");
     updateHistory({ ...history, lastGame: game.id });
-    setSession(game.id === "hillbomb-sf" || game.id === "horizon-remade" ? { ...game, launchPath: game.launchPath + "?fps=" + (fps ?? 60) } : game);
+    setSession(game.id === "strada" || game.id === "hillbomb-sf" || game.id === "horizon-remade" ? { ...game, launchPath: game.launchPath + "?fps=" + (fps ?? 60) } : game);
   }
 
   function selectTile(id: PlatformSelection) {
@@ -320,8 +319,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
     <>
       <main
         inert={Boolean(session)}
-        data-times-square-session={session?.id === "gta-times-square" || session?.id === "hillbomb-sf" || session?.id === "horizon-remade" || undefined}
-        data-among-us-session={session?.id === "among-us" || undefined}
+        data-times-square-session={session?.id === "strada" || session?.id === "gta-times-square" || session?.id === "hillbomb-sf" || session?.id === "horizon-remade" || undefined}
         className={styles.platform}
         data-visible={visible || undefined}
         data-reduced-motion={reducedMotion || undefined}
@@ -432,22 +430,6 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
                       />
                     )}
                   </span>
-                  {tile.id === "among-us" && (
-                    <span className={styles.tileIndicators} aria-hidden="true">
-                      {history.favorites.includes(tile.id) && (
-                        <Heart className={styles.tileFavorite} size={16} fill="currentColor" />
-                      )}
-                      <span className={styles.multiplayerBadge} data-multiplayer-indicator>
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/assets/among-us-multiplayer-icon.png`}
-                          alt=""
-                          fill
-                          sizes="32px"
-                          unoptimized
-                        />
-                      </span>
-                    </span>
-                  )}
                   <span className={styles.tileName}>{tile.title}</span>
                 </button>
               );
@@ -661,7 +643,6 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
         }
         playSound("back");
         setSession(null);
-        if (session.id === "among-us") setSelection("welcome");
         requestAnimationFrame(() => rail.current?.querySelector<HTMLButtonElement>("[data-selected]")?.focus({ preventScroll: true }));
       }} />}
     </>

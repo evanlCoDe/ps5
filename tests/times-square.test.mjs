@@ -32,11 +32,11 @@ test("Times Square launches on demand, pauses, recovers and exits", async (t) =>
   assert.equal(await page.locator('iframe[title$=" gameplay"]').count(), 0);
   assert.deepEqual(requests, []);
   assert.equal(await tile.locator('[class*="featureBadge"]').count(), 0);
-  assert.deepEqual((await page.locator("[data-tile]").evaluateAll(nodes => nodes.map(n => n.dataset.tile))).slice(1,3), ["gta-times-square","gta6-free-trial"]);
+  assert.deepEqual((await page.locator("[data-tile]").evaluateAll(nodes => nodes.map(n => n.dataset.tile))).slice(1,3), ["strada","gta-times-square"]);
   if (process.env.PREVIEW) await page.screenshot({path: process.env.PREVIEW});
   const cards = page.locator('article').filter({hasText: "View game"});
   await cards.first().waitFor();
-  assert.equal(await cards.count(), 12);
+  assert.equal(await cards.count(), 4);
   assert.equal(await cards.first().locator("h2").innerText(), "GTA Times Square");
   assert.equal(await cards.nth(1).locator("h2").innerText(), "GTA 6 Free Trial");
   for (const card of [cards.first(), cards.nth(1)]) {

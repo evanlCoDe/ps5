@@ -5,6 +5,7 @@ export type PlatformGame = {
   title: string;
   description: string;
   cover: string;
+  tabImage?: string;
   background: string;
   developer?: string;
   genre: string;
@@ -14,8 +15,6 @@ export type PlatformGame = {
   welcomePreview?: boolean;
   edition?: string;
   standalone?: boolean;
-  launchErrorPath?: string;
-  sessionProtocol?: "among-us" | "escape-room";
   media?: {
     path: string;
     credit?: string;
@@ -27,20 +26,37 @@ export type PlatformGame = {
   input: string;
 };
 
-export type PlatformGameId = "horizon-remade" | "hillbomb-sf" | "gta-times-square" | "gta6-free-trial" | "among-us" | "minecraft" | "escape-room" | "mountain-drift" | "metro-rush" | "smash-hit" | "fall-guys" | "crossy-road";
+export type PlatformGameId = "strada" | "horizon-remade" | "hillbomb-sf" | "gta-times-square" | "gta6-free-trial";
 
 export const platformGames: readonly PlatformGame[] = [
+  {
+    id: "strada",
+    title: "STRADA - Passo Sera",
+    description: "Explore 24 km of stunning Italian mountain roads, customize three unique sports cars, experience dynamic weather, and enjoy immersive free driving, competitive races, and time trials.",
+    cover: `${basePath}/assets/strada/background.png`,
+    tabImage: `${basePath}/assets/strada/tab.png`,
+    background: `${basePath}/assets/strada/background.png`,
+    genre: "Driving",
+    launchPath: `${basePath}/strada/index.html`,
+    available: true,
+    featured: true,
+    standalone: true,
+    devices: ["Desktop", "ChromeOS"],
+    keyboard: true,
+    controller: true,
+    input: "Keyboard and mouse or gamepad",
+  },
   {
     id: "gta-times-square",
     title: "GTA Times Square",
     developer: "Patrick Sun",
-    featured: true,
     description: "Explore Times Square in New York City on foot or by car. Navigate busy streets as traffic and weather change.",
     cover: `${basePath}/assets/times-square/logo.webp`,
     background: `${basePath}/assets/times-square/42nd-street-sunset.jpg`,
     genre: "Open-world driving",
     launchPath: `${basePath}/times-square/index.html`,
     available: true,
+    featured: true,
     standalone: true,
     devices: ["Desktop"],
     keyboard: true,
@@ -130,226 +146,6 @@ export const platformGames: readonly PlatformGame[] = [
         { file: "7.webp", description: "Night race through downtown" },
       ],
     },
-  },
-  {
-    id: "among-us",
-    sessionProtocol: "among-us",
-    title: "Among Us",
-    edition: "Among Us (Browser Edition)",
-    description: "Join an online multiplayer match as a Crewmate or an Impostor. Complete tasks and identify the Impostors, or sabotage the ship and avoid detection.",
-    cover: `${basePath}/assets/among-us/logo.webp`,
-    background: `${basePath}/assets/among-us/background.jpg`,
-    genre: "Social Deduction",
-    launchPath: `${basePath}/among-us/loading.html`,
-    available: true,
-    welcomePreview: true,
-    standalone: true,
-    devices: ["Desktop"],
-    keyboard: true,
-    controller: false,
-    input: "Keyboard and mouse",
-    media: {
-      path: `${basePath}/assets/among-us/`,
-      images: [
-        { file: "amongmedia1.webp", description: "Crewmate role reveal" },
-        { file: "amongmedia2.jpg", description: "Crewmates gathering in a hallway" },
-        { file: "amongmedia3.webp", description: "A Crewmate approaching a task in Storage" },
-        { file: "amongmedia4.webp", description: "Players gathered in the lobby" },
-        { file: "amongmedia5.webp", description: "An Impostor encounter" },
-      ],
-    },
-  },
-  {
-    id: "minecraft",
-    title: "Minecraft",
-    edition: "Minecraft (Browser Edition)",
-    description: "Explore a vast 3D block world, mine resources, build incredible structures, and unleash your creativity in Minecraft, playable directly in your browser.",
-    cover: `${basePath}/assets/minecraft/logo.png`,
-    background: `${basePath}/assets/minecraft/jungle-sunset.png`,
-    genre: "Open-world sandbox",
-    launchPath: `${basePath}/minecraft/loading.html`,
-    available: true,
-    welcomePreview: true,
-    standalone: true,
-    devices: ["Desktop"],
-    keyboard: true,
-    controller: false,
-    input: "Keyboard and mouse recommended",
-    media: {
-      path: `${basePath}/assets/minecraft/`,
-      images: [
-        { file: "cherry-grove.png", description: "Pink cherry trees beside a river and a hillside structure" },
-        { file: "grassy-coast.png", description: "A grassy shoreline with an axe in the foreground" },
-        { file: "riverside-sunset.png", description: "Wooden steps beside a river at sunset" },
-        { file: "underwater-ravine.png", description: "An underwater ravine lit by a glowing block" },
-        { file: "windmill.png", description: "A stone windmill beside a wheat field" },
-        { file: "pumpkin-field.png", description: "Pumpkins in a grassy field below a mountain" },
-        { file: "cottage-sunset.png", description: "A wooden cottage and garden at sunset" },
-      ],
-    },
-  },
-  {
-    id: "escape-room",
-    title: "Escape Room: The Lost Archive",
-    description: "You’re locked inside an archive. Find hidden clues, solve puzzles, restore power, and unlock the exit.",
-    cover: `${basePath}/assets/escape-room/logo.webp`,
-    background: `${basePath}/assets/escape-room/background.webp`,
-    genre: "Puzzle",
-    launchPath: `${basePath}/escape-room/game.html`,
-    available: true,
-    welcomePreview: true,
-    standalone: true,
-    sessionProtocol: "escape-room",
-    devices: ["Desktop", "Touchscreen"],
-    keyboard: true,
-    controller: false,
-    input: "Keyboard and mouse or touch controls",
-    media: {
-      path: `${basePath}/assets/escape-room/`,
-      images: [
-        { file: "escapemedia1.jpeg", description: "Wood-paneled train corridor" },
-        { file: "escapemedia2.jpeg", description: "Study with a tall moonlit window" },
-        { file: "escapemedia3.jpeg", description: "Candlelit library and desk" },
-        { file: "escapemedia4.webp", description: "Book-lined room with a dark wooden counter" },
-        { file: "escapemedia5.jpeg", description: "Archive desk and symbol-marked lockbox" },
-      ],
-    },
-  },
-  {
-    id: "mountain-drift",
-    title: "Mountain Drift",
-    description: "Drift along winding mountain roads in Japan, earn cash, unlock powerful cars, and customize your ride in this immersive 3D browser game. Contains sudden horror imagery and startling sounds.",
-    cover: `${basePath}/assets/mountain-drift/icon.png`,
-    background: `${basePath}/assets/mountain-drift/background.png`,
-    genre: "Drift racing",
-    launchPath: `${basePath}/mountain-drift/loading.html`,
-    available: true,
-    welcomePreview: true,
-    standalone: true,
-    launchErrorPath: `${basePath}/mountain-drift/error.html`,
-    devices: ["Desktop", "Touchscreen"],
-    keyboard: true,
-    controller: false,
-    input: "Keyboard and touch controls",
-    media: {
-      path: `${basePath}/assets/mountain-drift/`,
-      credit: "JDM: Japanese Drift Master reference images",
-      images: [
-        { file: "mountain-chase.jpg", description: "Two cars turning through a shaded mountain pass" },
-        { file: "drift-circuit.webp", description: "Yellow and pink cars drifting on a circuit" },
-        { file: "village-drive.jpg", description: "A green coupe driving through a village" },
-        { file: "curveball.avif", description: "Japanese Drift Master promotional artwork" },
-        { file: "gt-r-sunset.jpg", description: "A gray Nissan GT-R on a sunlit street" },
-        { file: "green-coupe-night.webp", description: "A green coupe under illuminated storefronts at night" },
-      ],
-    },
-  },
-  {
-    id: "metro-rush",
-    title: "Metro Rush",
-    description: "Dash through colorful city tracks, dodge trains and obstacles, collect coins, and unlock power-ups as the speed increases. Challenge yourself to beat your high score in Metro Rush!",
-    cover: `${basePath}/assets/metro-rush/logo.png`,
-    background: `${basePath}/assets/metro-rush/background.png`,
-    genre: "Endless runner",
-    launchPath: `${basePath}/metro-rush/loading.html`,
-    available: true,
-    welcomePreview: true,
-    standalone: true,
-    devices: ["Desktop", "Touchscreen"],
-    keyboard: true,
-    controller: false,
-    input: "Keyboard and touch controls",
-    media: {
-      path: `${basePath}/assets/metro-rush/`,
-      credit: "Subway Surfers reference screenshots · SYBO Games",
-      images: [
-        { file: "desert-rails.webp", description: "A runner on train roofs approaching a desert saloon" },
-        { file: "canal-hoverboard.webp", description: "A hoverboard rider crossing train cars beside a canal" },
-        { file: "festival-trains.webp", description: "A runner in a green suit under colorful festival banners" },
-        { file: "neon-tracks.webp", description: "A runner collecting coins above neon-lit city tracks" },
-      ],
-    },
-  },
-  {
-    id: "smash-hit",
-    title: "Smash Hit",
-    edition: "Smash Hit (Browser Edition)",
-    description: "Smash through glass obstacles, collect crystals, and travel through stunning 3D environments. Aim carefully, conserve your metal balls, and see how far you can go.",
-    cover: `${basePath}/assets/smash-hit/logo.png`,
-    background: `${basePath}/assets/smash-hit/background.png`,
-    genre: "Arcade",
-    launchPath: `${basePath}/smash-hit/loading.html`,
-    available: true,
-    welcomePreview: true,
-    standalone: true,
-    devices: ["Desktop", "Touchscreen"],
-    keyboard: true,
-    controller: false,
-    input: "Mouse and touch controls",
-    media: {
-      path: `${basePath}/assets/smash-hit/`,
-      images: [
-        { file: "gameplay.png", description: "Metal balls smashing through a glass obstacle" },
-      ],
-    },
-  },
-  {
-    id: "fall-guys",
-    title: "Fall Guys",
-    edition: "Fall Guys (Browser Edition)",
-    description:
-      "Race through colorful obstacle courses, dodge moving traps, slide across icy platforms, and compete in randomized elimination rounds to claim the crown.",
-    cover: `${basePath}/assets/fall-guys/background.webp`,
-    background: `${basePath}/assets/fall-guys/background.webp`,
-    genre: "Obstacle course",
-    launchPath: `${basePath}/fall-guys/loading.html`,
-    available: true,
-    welcomePreview: true,
-    standalone: true,
-    devices: ["Desktop", "Touchscreen"],
-    keyboard: true,
-    controller: false,
-    input: "Keyboard and touch controls",
-    media: {
-      path: `${basePath}/assets/fall-guys/`,
-      images: [
-        { file: "media-1.webp", description: "Fall Guys contestants in a colorful circular arena" },
-        { file: "media-2.webp", description: "A crowd races up a bright obstacle course" },
-        { file: "media-3.webp", description: "Contestants approach the finish line" },
-        { file: "media-4.webp", description: "Bean-shaped racers cross a blue finish platform" },
-        { file: "media-5.webp", description: "Contestants race through a snowy obstacle course" },
-        { file: "media-6.webp", description: "Players dodge obstacles during a colorful elimination round" },
-      ],
-    },
-  },
-  {
-    id: "crossy-road",
-    title: "Crossy Road",
-    edition: "Crossy Road (Browser Edition)",
-    description:
-      "Hop across busy roads, ride floating logs, dodge trains, and collect coins in this endless voxel arcade game.",
-    cover: `${basePath}/assets/crossy-road/logo.png`,
-    background: `${basePath}/assets/crossy-road/background.png`,
-    genre: "Arcade",
-    launchPath: `${basePath}/crossy-road/loading.html`,
-    available: true,
-    welcomePreview: true,
-    standalone: true,
-    media: {
-      path: `${basePath}/assets/crossy-road/`,
-      images: [
-        { file: "media-1.png", description: "A chicken hops past a farm and a fence" },
-        { file: "media-2.png", description: "Cars and logs create a busy crossing" },
-        { file: "media-3.png", description: "A player weaves between cars and train tracks" },
-        { file: "media-4.png", description: "A player crosses the tracks while dodging traffic" },
-        { file: "media-5.png", description: "Crossy Road title screen with touch controls" },
-        { file: "media-6.png", description: "A collection of voxel characters" },
-      ],
-    },
-    devices: ["Desktop", "Touchscreen"],
-    keyboard: true,
-    controller: false,
-    input: "Arrow keys, WASD, swipe, or tap",
   },
 ];
 
