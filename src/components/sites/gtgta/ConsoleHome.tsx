@@ -13,8 +13,6 @@ import { PreorderPreview } from "./PreorderPreview";
 import styles from "./ConsoleHome.module.css";
 import preorderStyles from "./PreorderPreview.module.css";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const playHref = basePath + "/play/";
 const gameTitle = "GTA 6 Free Trial";
 const installStatus = "Pre-Installed (Ready to Play)";
 const description = "Jason and Lucia have always known the deck is stacked against them. But when an easy score goes wrong, they find themselves on the darkest side of the sunniest place in America, in the middle of a criminal conspiracy stretching across the state of Leonida — forced to rely on each other more than ever if they want to make it out alive.";
@@ -73,15 +71,13 @@ function EditionPrices() {
 
 export function ConsoleHome({
   embedded = false,
-  onLaunch,
 }: {
   embedded?: boolean;
-  onLaunch?: () => void;
 } = {}) {
   const { mode, signOut, syncError, syncStatus, user } = useAccount();
   const shell = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const compatibilityDialog = useRef<HTMLDialogElement>(null);
+  const unavailableDialog = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
   const gameTile = useRef<HTMLButtonElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -193,14 +189,8 @@ export function ConsoleHome({
     });
   }
 
-  function openCompatibility() {
-    compatibilityDialog.current?.showModal();
-  }
-
-  function launchGame() {
-    compatibilityDialog.current?.close();
-    if (onLaunch) onLaunch();
-    else window.location.assign(playHref);
+  function openUnavailableNotice() {
+    unavailableDialog.current?.showModal();
   }
 
   async function handleSignOut() {
@@ -304,7 +294,7 @@ export function ConsoleHome({
               title={gameTitle}
               status={installStatus}
               description={description}
-              onPlay={openCompatibility}
+              onPlay={openUnavailableNotice}
               onOptions={() => openPanel("options", "Game options")}
             />
 
@@ -422,7 +412,7 @@ export function ConsoleHome({
               </>
             )}
             <p className={styles.status}><Check size={15} aria-hidden="true" /> {installStatus}</p>
-            <button type="button" className={styles.primary} onClick={openCompatibility}><Play size={17} aria-hidden="true" /> Play</button>
+            <button type="button" className={styles.primary} onClick={openUnavailableNotice}><Play size={17} aria-hidden="true" /> Play</button>
             {panel.view === "options" && (
               <button type="button" className={styles.secondary} onClick={() => openPanel("product", gameTitle)}>Edition details</button>
             )}
@@ -435,26 +425,23 @@ export function ConsoleHome({
         )}
       </dialog>
       <dialog
-        ref={compatibilityDialog}
-        className={styles.dialog + " " + styles.compatibility}
-        aria-labelledby="compatibility-title"
-        aria-describedby="compatibility-description"
+        ref={unavailableDialog}
+        className={styles.dialog + " " + styles.unavailable}
+        aria-labelledby="unavailable-title"
+        aria-describedby="unavailable-description"
       >
         <button
           type="button"
           className={styles.iconButton + " " + styles.close}
-          aria-label="Close game compatibility"
-          onClick={() => compatibilityDialog.current?.close()}
+          aria-label="Close unavailable game notice"
+          onClick={() => unavailableDialog.current?.close()}
         >
           <X aria-hidden="true" />
         </button>
-        <h2 id="compatibility-title">GAME COMPATIBILITY</h2>
-        <div className={styles.panelStack} id="compatibility-description">
-          <p>For the best gameplay experience, we recommend using a Mac or Windows computer with a keyboard and mouse, or an iPad connected to a compatible keyboard.</p>
-          <p>Gameplay performance may vary depending on your device, browser version, graphics capabilities, available memory, and internet connection.</p>
-          <p>Smooth gameplay is not guaranteed on every device.</p>
-        </div>
-        <button type="button" className={styles.primary} onClick={launchGame}>Continue</button>
+        <h2 id="unavailable-title">This game is currently unavailable.</h2>
+        <p className={styles.panelStack} id="unavailable-description">
+          The current software developer&apos;s contract with Rockstar has expired. Please check back later.
+        </p>
       </dialog>
     </ConsoleRoot>
   );

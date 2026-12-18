@@ -208,7 +208,7 @@ test("full HOT badge overlaps the card at phone size and the layout fits", async
   assert.ok(geometry.fits);
 });
 
-test("Play has no time limit and Home returns to the game selection", async (context) => {
+test("GTA 6 Play shows the unavailable notice without launching", async (context) => {
   const page = await browserPage(context);
   await welcome(page);
   const initialUrl = page.url();
@@ -218,66 +218,44 @@ test("Play has no time limit and Home returns to the game selection", async (con
   assert.equal(await gameHome.getByText(/5 Hour/i).count(), 0);
   assert.equal(await gameHome.getByText("Affiliation", { exact: true }).count(), 0);
   assert.equal(await gameHome.getByText("ESRB Mature 17+", { exact: true }).count(), 0);
-  const play = gameHome.getByRole("button", { name: "Play", exact: true });
   const session = page.locator("iframe[title='GTA 6 Free Trial gameplay']");
-  const runtime = session.contentFrame();
+  const unavailable = page.getByRole("dialog", { name: "This game is currently unavailable." });
 
-  async function launch() {
+  async function showUnavailableNotice(play) {
     await play.click();
-    const compatibility = page.getByRole("dialog", { name: "GAME COMPATIBILITY" });
-    await compatibility.getByRole("button", { name: "Continue", exact: true }).click();
-    await runtime.getByRole("button", { name: "Home", exact: true }).waitFor();
-    assert.equal(await session.count(), 1);
+    await unavailable.waitFor();
+    assert.equal(
+      await unavailable.getByText("The current software developer's contract with Rockstar has expired. Please check back later.", { exact: true }).count(),
+      1,
+    );
+    assert.equal(await unavailable.getByRole("button", { name: "Continue", exact: true }).count(), 0);
+    assert.equal(await session.count(), 0);
     assert.equal(page.url(), initialUrl);
+    await unavailable.getByRole("button", { name: "Close unavailable game notice" }).click();
   }
 
-  await launch();
-  assert.equal(await runtime.getByLabel("Free Trial Time Remaining").count(), 0);
-  assert.equal(await page.evaluate(() => "__gtgtaFreeTrial" in window), false);
-  assert.equal(await runtime.getByRole("dialog", { name: "Free Trial Ended" }).count(), 0);
-  await runtime.locator("#game").waitFor();
-  await runtime.getByRole("button", { name: "Home", exact: true }).click();
-  await session.waitFor({ state: "detached" });
-  assert.equal(await tile(page, "GTA 6 Free Trial").getAttribute("aria-pressed"), "true");
-  assert.equal(page.url(), initialUrl);
+  await showUnavailableNotice(gameHome.getByRole("button", { name: "Play", exact: true }));
+  await gameHome.getByRole("button", { name: "More options" }).click();
+  const options = page.getByRole("dialog", { name: "Game options" });
+  await showUnavailableNotice(options.getByRole("button", { name: "Play", exact: true }));
 });
 
-test("Palmera Bay opens in a new tab without loading the local GTA mini-game", async (context) => {
+test("GTA 6 direct route Play also stays unavailable", async (context) => {
   const page = await browserPage(context);
-  await welcome(page);
-  await tile(page, "GTA 6 Free Trial").click();
-  await page.getByRole("region", { name: "GTA 6 Free Trial home screen" })
-    .getByRole("button", { name: "Play", exact: true }).click();
-  await page.getByRole("dialog", { name: "GAME COMPATIBILITY" })
-    .getByRole("button", { name: "Continue", exact: true }).click();
-
-  const session = page.locator("iframe[title='GTA 6 Free Trial gameplay']");
-  const runtime = session.contentFrame();
-  await runtime.locator("#game").waitFor();
-  assert.equal(await runtime.getByLabel("Free Trial Time Remaining").count(), 0);
-  assert.equal(await page.evaluate(() => "__gtgtaFreeTrial" in window), false);
-  await runtime.getByRole("button", { name: "Home", exact: true }).waitFor();
-  assert.equal(await runtime.locator("#stillwater, iframe").count(), 0);
-
-  await runtime.locator("html").evaluate(() => {
-    clearTimeout(loadingTimer);
-    scene = "loading";
-    downloadReady = true;
-    launchReady = true;
-    launchProgress = 100;
-    returningFromIntro = true;
-    downloadHud.setAttribute("data-resuming", "");
-    downloadHud.setAttribute("data-complete", "");
-    const start = downloadHud.querySelector(".download-start");
-    start.hidden = false;
-    start.querySelector(".button-label").textContent = "Continue";
-  });
-  const popupPromise = page.waitForEvent("popup");
-  await runtime.locator(".download-start").click();
-  const popup = await popupPromise;
-  await popup.waitForURL("https://palmerabay.blametheprompt.com/stage-4/");
-  assert.equal(await popup.evaluate(() => window.opener), null);
-  assert.equal(await runtime.locator("#download-detail").innerText(), "GTA 6 Free Trial has been opened.");
+  await page.goto(new URL("gta6/", page.url()).href);
+  const initialUrl = page.url();
+  const gameHome = page.getByRole("main", { name: "Console home" });
+  const play = gameHome.getByRole("button", { name: "Play", exact: true });
+  await play.waitFor();
+  await play.click();
+  const unavailable = page.getByRole("dialog", { name: "This game is currently unavailable." });
+  await unavailable.waitFor();
+  assert.equal(
+    await unavailable.getByText("The current software developer's contract with Rockstar has expired. Please check back later.", { exact: true }).count(),
+    1,
+  );
+  assert.equal(await page.locator("iframe[title='GTA 6 Free Trial gameplay']").count(), 0);
+  assert.equal(page.url(), initialUrl);
 });
 
 test("a blocked Palmera Bay tab shows the existing retry message", async (context) => {

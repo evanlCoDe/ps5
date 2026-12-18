@@ -473,7 +473,7 @@ export function PlatformHome({ preloading = false }: { preloading?: boolean }) {
                   }}
                 />
               ) : (
-                <ConsoleHome embedded onLaunch={() => launch(activeGame)} />
+                <ConsoleHome embedded />
               )
             ) : (
               <GameLibrary onSelectGame={selectTile} favorites={history.favorites} onFavorite={toggleFavorite} recentGame={recentGame} />
