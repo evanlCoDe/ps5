@@ -47,6 +47,7 @@ test("console startup finishes before exposing game navigation", async (context)
   await finishStartup(page);
   assert.equal(await tile(page, "Welcome").getAttribute("aria-pressed"), "true");
   assert.equal(await tile(page, "STRADA - Passo Sera").count(), 1);
+  assert.equal(await tile(page, "Highval").count(), 1);
 });
 
 test("Game Library contains the retained games", async (context) => {
@@ -59,6 +60,7 @@ test("Game Library contains the retained games", async (context) => {
     "GTA 6 Free Trial",
     "Hillbomb SF",
     "Forza Horizon 6",
+    "Highval",
   ]) {
     await page.getByRole("article").filter({
       has: page.getByRole("heading", { name: title, exact: true }),
@@ -75,12 +77,13 @@ test("game tabs and welcome cards follow the requested order", async (context) =
     "GTA 6 Free Trial",
     "Hillbomb SF",
     "Forza Horizon 6",
+    "Highval",
   ];
   const tabs = await page.getByRole("region", { name: "Game selection" })
     .getByRole("button")
     .allTextContents();
   assert.deepEqual(tabs.map((title) => title.trim()).filter((title) => expectedTabs.includes(title)), expectedTabs);
-  const expectedCards = ["STRADA - Passo Sera", "GTA Times Square", "GTA 6 Free Trial", "Hillbomb SF", "Forza Horizon 6"];
+  const expectedCards = ["STRADA - Passo Sera", "GTA Times Square", "GTA 6 Free Trial", "Hillbomb SF", "Forza Horizon 6", "Highval"];
   const cards = (await page.locator("article h2").allTextContents())
     .map((title) => title.trim())
     .filter((title) => expectedCards.includes(title));
@@ -99,6 +102,16 @@ test("game tabs and welcome cards follow the requested order", async (context) =
     has: page.getByRole("heading", { name: "GTA 6 Free Trial", exact: true }),
   });
   await freeTrialCard.getByText("Free Trial Version, Rockstar®", { exact: true }).waitFor();
+
+  const highvalCard = page.getByRole("article").filter({
+    has: page.getByRole("heading", { name: "Highval", exact: true }),
+  });
+  await highvalCard.getByRole("button", { name: "View game", exact: true }).click();
+  assert.equal(await tile(page, "Highval").getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: "Media", exact: true }).click();
+  await page.getByRole("navigation", { name: "Game media" })
+    .getByRole("button", { name: "Highval", exact: true }).click();
+  await page.getByRole("button", { name: /Open screenshot 6:/ }).waitFor();
 });
 
 test("standalone game logos share rounded corners", async (context) => {

@@ -26,7 +26,7 @@ export type PlatformGame = {
   input: string;
 };
 
-export type PlatformGameId = "strada" | "horizon-remade" | "hillbomb-sf" | "gta-times-square" | "gta6-free-trial";
+export type PlatformGameId = "strada" | "horizon-remade" | "hillbomb-sf" | "gta-times-square" | "gta6-free-trial" | "highval";
 
 export const platformGames: readonly PlatformGame[] = [
   {
@@ -144,6 +144,34 @@ export const platformGames: readonly PlatformGame[] = [
         { file: "5.webp", description: "Red sports car on a neon-lit street" },
         { file: "6.webp", description: "Two Ferraris in the mountains at sunset" },
         { file: "7.webp", description: "Night race through downtown" },
+      ],
+    },
+  },
+  {
+    id: "highval",
+    title: "Highval",
+    description: "Explore a vast open world featuring winding mountain roads, vibrant city streets, and scenic landscapes. Choose from 24 unique vehicles, master drifting, experience dynamic weather, and enjoy the freedom of driving or exploring on foot — all directly in your browser.",
+    cover: `${basePath}/assets/highval/icon.png`,
+    tabImage: `${basePath}/assets/highval/icon.png`,
+    background: `${basePath}/assets/highval/background.png`,
+    genre: "Open-world driving",
+    launchPath: "https://highvale.basicdough1.chatgpt.site/",
+    available: true,
+    standalone: true,
+    welcomePreview: true,
+    devices: ["Desktop"],
+    keyboard: true,
+    controller: true,
+    input: "Keyboard and gamepad controls",
+    media: {
+      path: `${basePath}/assets/highval/`,
+      images: [
+        { file: "menu.png", description: "Highval home menu at Summit Lodge with a green Porsche 911 Turbo S" },
+        { file: "car-selection.png", description: "Highval vehicle selection menu showing available cars" },
+        { file: "gameplay.png", description: "Driving a blue car at Summit Lodge with game control hints" },
+        { file: "map.png", description: "Highval world map with fast-travel locations" },
+        { file: "valley-cars-30fps.png", description: "Vehicles lined up at Summit Lodge with the game running at 30 FPS" },
+        { file: "valley-cars-60fps.png", description: "Vehicles lined up at Summit Lodge with the game running at 60 FPS" },
       ],
     },
   },

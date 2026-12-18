@@ -142,7 +142,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
           }}>
             <House size={16} aria-hidden="true" /> Home
           </button>
-          {game.id === "strada" && (
+          {(game.id === "strada" || game.id === "highval") && (
             <button className={styles.featureButton} type="button" onClick={() => {
               const root = sessionRoot.current;
               const toggle = document.fullscreenElement === root
@@ -192,7 +192,7 @@ export function GameSession({ game, reducedMotion, performanceMode, onRetryPerfo
           drivingSession && forceLow ? game.launchPath + "?q=low" :
           game.launchPath}
         title={game.title + " gameplay"}
-        allow="autoplay; fullscreen"
+        allow={game.id === "highval" ? "autoplay; fullscreen; gamepad; pointer-lock" : "autoplay; fullscreen"}
         onLoad={(event) => checkFrame(event.currentTarget)}
       />}
     </div>
