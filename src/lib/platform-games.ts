@@ -26,7 +26,7 @@ export type PlatformGame = {
   input: string;
 };
 
-export type PlatformGameId = "strada" | "horizon-remade" | "hillbomb-sf" | "gta-times-square" | "gta6-free-trial" | "highval";
+export type PlatformGameId = "strada" | "horizon-remade" | "hillbomb-sf" | "gta-times-square" | "gta6-free-trial" | "highval" | "no-flat-ground";
 
 export const platformGames: readonly PlatformGame[] = [
   {
@@ -87,6 +87,23 @@ export const platformGames: readonly PlatformGame[] = [
     keyboard: true,
     controller: true,
     input: "Keyboard and mouse recommended",
+  },
+  {
+    id: "no-flat-ground",
+    welcomePreview: true,
+    title: "No Flat Ground",
+    developer: "Split82",
+    description: "Race downhill through Genoa’s narrow alleys. Carry enough speed to clear both jumps and brake in time for the turns.",
+    cover: "https://img.itch.zone/aW1nLzM0MDUxODY0LnBuZw==/original/zeHOvp.png",
+    background: "https://img.itch.zone/aW1nLzM0MDUxODY0LnBuZw==/original/zeHOvp.png",
+    genre: "Downhill cycling",
+    launchPath: "https://itch.io/embed-upload/21585251",
+    available: true,
+    standalone: true,
+    devices: ["Desktop", "Mobile"],
+    keyboard: true,
+    controller: false,
+    input: "WASD or arrows · Space to brake · R to retry · Touch controls",
   },
   {
     id: "hillbomb-sf",
